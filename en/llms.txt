@@ -27,6 +27,12 @@
 - [Signing in: password, passkey, own provider](https://open-fiorino.github.io/en/guides/signing-in.md): Three ways to sign in, how to turn them on and how to get back into an account after losing a phone or a password.
 - [Backup and updates](https://open-fiorino.github.io/en/guides/backup-and-updates.md): How to make a copy of your data, check it, update the app and go back when something goes wrong.
 
+## Recordings
+
+- [Importing broker history](https://open-fiorino.github.io/_astro/import.bO_hfPA2.mp4): In Import somebody picks XTB and drops a file with the history. The app lists 36 operations and, once they are saved, shows a chart of the gain since 2015. The pointer moves along it, and each day shows the result, the value of the shares and what they cost. At the end come dividends and interest for 2026, month by month. The purchases are invented and the prices are real. It is an example, not a promise of a gain.
+- [Envelopes from a statement](https://open-fiorino.github.io/_astro/envelopes.DCHbg1c0.mp4): The app suggests amounts for envelopes from three months of spending. After a click on “Let’s start” every envelope shows what is left. “Eating out” is red, as too much was spent. At the end the envelope “Food” opens with its recent purchases. The data is invented.
+- [Overpayment calculator](https://open-fiorino.github.io/_astro/loan.CPa_UtWs.mp4): First the overview of a loan: 374,183.21 zł left to pay, ending in February 2046. Then the calculator. With an overpayment of 800 zł every month there is 114,456.27 zł less interest, and the loan ends in June 2039, 80 instalments earlier. The data is invented.
+
 ## More
 
 - [Everything in one file](https://open-fiorino.github.io/en/llms-full.txt): facts, questions and the full texts of the guides
