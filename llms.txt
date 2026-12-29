@@ -30,7 +30,7 @@
 ## Nagrania
 
 - [Import historii od maklera](https://open-fiorino.github.io/_astro/import.DiRCewIN.mp4): W Imporcie ktoś wybiera XTB i upuszcza plik z historią. Program pokazuje 36 operacji, a po zapisaniu wykres zysku od 2015 roku. Kursor idzie po wykresie i przy każdym dniu widać wynik, wartość akcji i ich koszt. Na końcu dywidendy i odsetki za 2026 rok, miesiąc po miesiącu. Zakupy są zmyślone, a kursy prawdziwe. To przykład, a nie obietnica zysku.
-- [Koperty z wyciągu](https://open-fiorino.github.io/_astro/envelopes.BWadLbxw.mp4): Program proponuje kwoty kopert na podstawie trzech miesięcy wydatków. Po kliknięciu „Zaczynamy” na każdej kopercie widać, ile zostało. „Na mieście” jest na czerwono, bo wydano za dużo. Na końcu otwiera się koperta „Jedzenie” z ostatnimi zakupami. Dane są zmyślone.
+- [Koperty z wyciągu](https://open-fiorino.github.io/_astro/envelopes.Cb4raG9P.mp4): Program proponuje kwoty kopert na podstawie trzech miesięcy wydatków. Po kliknięciu „Zaczynamy” na każdej kopercie widać, ile zostało. „Na mieście” jest na czerwono, bo wydano za dużo. Na końcu otwiera się koperta „Jedzenie” z ostatnimi zakupami. Dane są zmyślone.
 - [Kalkulator nadpłaty](https://open-fiorino.github.io/_astro/loan.Q2HdZepF.mp4): Najpierw przegląd kredytu: 374 183,21 zł do spłaty, koniec w lutym 2046 roku. Potem kalkulator. Przy nadpłacie 800 zł co miesiąc odsetek jest o 114 456,27 zł mniej, a kredyt kończy się w czerwcu 2039 roku, o 80 rat wcześniej. Dane są zmyślone.
 
 ## Więcej
