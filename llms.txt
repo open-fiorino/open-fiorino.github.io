@@ -1,3 +1,41 @@
 # OpenFiorino
 
-Ten plik jest teraz pod adresem https://the-attic-lab.github.io/llms.txt
+> OpenFiorino to darmowa aplikacja open source do domowych finansów, którą uruchamiasz na własnym komputerze albo serwerze NAS z Dockerem. Łączy budżet w kopertach, wyniki inwestycji dzień po dniu i kredyty. Mówi po polsku i po angielsku, zna polskie banki, maklerów i podatki, a baza z danymi jest u Ciebie.
+
+- **Co to jest:** Aplikacja do domowych finansów: budżet w kopertach, inwestycje dzień po dniu i kredyty.
+- **Dla kogo:** Dla domów w Polsce. Aplikacja jest po polsku i po angielsku, zna polskie banki, maklerów, IKE, IKZE, PPK, obligacje skarbowe i PIT-38.
+- **Gdzie działa:** Na własnym komputerze albo serwerze NAS, w przeglądarce. Nie ma wersji w chmurze ani aplikacji w sklepach.
+- **Wymagania:** Docker z Docker Compose 2, około 100 MB pamięci RAM na co dzień i około 2 GB przy budowaniu. Sprawdzone na Linuksie x86-64.
+- **Dane:** W bazie PostgreSQL na tym samym urządzeniu, z codzienną kopią obok. Bez telemetrii i bez haseł do banku.
+- **Co wychodzi na zewnątrz:** Pytania o kursy walut i publiczne wskaźniki, a po wybraniu źródła cen także symbole, numery ISIN, nazwy spółek i zakresy dat. Tam nigdy nie idą kwoty. Po połączeniu banku transakcje i salda przechodzą przez Enable Banking. Łączenie z bankiem, skrzynka mailowa i pytania do rejestru cen mieszkań są domyślnie wyłączone. Własny agent AI przekazuje to, co odczyta, swojemu dostawcy.
+- **Ceny akcji:** Ustawienie PRICE_SOURCE: off (domyślnie w nowej instalacji, ceny wpisywane ręcznie), eodhd (własny klucz) albo yahoo (regulamin Yahoo nie pozwala na automatyczne pobieranie). Kursy NBP działają zawsze.
+- **Połączenie z bankiem:** Zalecany sposób dodawania transakcji, domyślnie wyłączony. Przez Enable Banking, tylko do odczytu, raz dziennie albo na kliknięcie, dla polskich banków z listy Enable Banking. Wymaga ustawienia OPENFIORINO_SECRET_KEY, adresu z HTTPS w PUBLIC_URL i własnego klucza Enable Banking do użytku prywatnego. Enable Banking widzi numery połączonych kont, ich właściciela, salda i transakcje. Nie sprawdziliśmy tego jeszcze z prawdziwym bankiem.
+- **Pliki do importu:** Alior, BNP Paribas, Erste, ING, mBank, Millennium, Pekao, PKO BP, Revolut, XTB, Bossa, Interactive Brokers, MT940 i dowolny CSV.
+- **Czego nie robi:** Nie zleca przelewów ani transakcji, nie zna haseł do banku, nie doradza i nie wysyła zeznań podatkowych.
+- **Agent AI:** Ma serwer MCP pod adresem /api/mcp. Klucz tworzy się w Ustawienia aplikacji → Twoje konto → Agent AI (MCP), tylko do odczytu albo z zapisem.
+- **Logowanie:** Hasło z opcjonalnym dwuetapowym logowaniem, klucze dostępu (passkeys) i jeden dostawca OpenID Connect. Wybiera się je ustawieniem SIGN_IN_METHODS; domyślnie samo hasło. Konto odzyskuje się jednorazowym linkiem z serwera, bez maili.
+- **Licencja:** Program jest za darmo i ma otwarty kod na licencji AGPL-3.0-only. Pozwala ona używać programu, zmieniać go i rozpowszechniać. Kto przekazuje go innym albo udostępnia im zmienioną wersję, także przez sieć, musi dać im też kod na tej samej licencji. https://www.gnu.org/licenses/agpl-3.0.html
+- **Skąd pobrać:** https://github.com/the-attic-lab/open-fiorino
+
+## Poradniki
+
+- [Czego potrzeba, żeby uruchomić OpenFiorino](https://open-fiorino.github.io/poradniki/wymagania.md): Komputer albo serwer NAS z Dockerem, około 2 GB pamięci na czas instalacji i około 100 MB na co dzień.
+- [Jak zainstalować OpenFiorino](https://open-fiorino.github.io/poradniki/instalacja.md): Instalacja z Dockerem na komputerze albo serwerze NAS, od pustego folderu do pierwszego konta.
+- [Pierwsza konfiguracja](https://open-fiorino.github.io/poradniki/pierwsza-konfiguracja.md): Nazwa domu, dwuetapowe logowanie, pierwszy plik, połączenie z bankiem i domownicy. Potem ustawienia, które warto znać.
+- [Czym są koperty i jak ich używać](https://open-fiorino.github.io/poradniki/koperty.md): Koperta to kwota na miesiąc dla jednego rodzaju wydatków. Przykład, pierwsze ustawienie i codzienne używanie.
+- [Dostęp spoza domu: Tailscale Serve i Funnel](https://open-fiorino.github.io/poradniki/dostep-z-telefonu.md): Jak otwierać program z telefonu przez Tailscale. Prywatnie przez Serve (zalecane) albo publicznie przez Funnel.
+- [Logowanie: hasło, klucz dostępu, własny dostawca](https://open-fiorino.github.io/poradniki/logowanie.md): Trzy sposoby logowania, jak je włączyć i jak wrócić na konto po zgubieniu telefonu albo hasła.
+- [Kopia danych i aktualizacja](https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja.md): Jak robić kopię, sprawdzić ją, zaktualizować aplikację i wrócić, gdy coś pójdzie źle.
+
+## Nagrania
+
+- [Import historii od maklera](https://open-fiorino.github.io/_astro/import.DiRCewIN.mp4): W Imporcie ktoś wybiera XTB i upuszcza plik z historią. Program pokazuje 36 operacji, a po zapisaniu wykres zysku od 2015 roku. Kursor idzie po wykresie i przy każdym dniu widać wynik, wartość akcji i ich koszt. Na końcu dywidendy i odsetki za 2026 rok, miesiąc po miesiącu. Zakupy są zmyślone, a kursy prawdziwe. To przykład, a nie obietnica zysku.
+- [Koperty z wyciągu](https://open-fiorino.github.io/_astro/envelopes.Cb4raG9P.mp4): Program proponuje kwoty kopert na podstawie trzech miesięcy wydatków. Po kliknięciu „Zaczynamy” na każdej kopercie widać, ile zostało. „Na mieście” jest na czerwono, bo wydano za dużo. Na końcu otwiera się koperta „Jedzenie” z ostatnimi zakupami. Dane są zmyślone.
+- [Kalkulator nadpłaty](https://open-fiorino.github.io/_astro/loan.Q2HdZepF.mp4): Najpierw przegląd kredytu: 374 183,21 zł do spłaty, koniec w lutym 2046 roku. Potem kalkulator. Przy nadpłacie 800 zł co miesiąc odsetek jest o 114 456,27 zł mniej, a kredyt kończy się w czerwcu 2039 roku, o 80 rat wcześniej. Dane są zmyślone.
+
+## Więcej
+
+- [Wszystko w jednym pliku](https://open-fiorino.github.io/llms-full.txt): fakty, pytania i pełne teksty poradników
+- [Dla agentów AI](https://open-fiorino.github.io/dla-agentow): Fakty o OpenFiorino, poradniki w Markdown i instrukcje do skopiowania dla agentów AI.
+- [O projekcie](https://open-fiorino.github.io/o-projekcie): Czym jest OpenFiorino, czego nie robi i gdzie trzyma dane.
+- [English](https://open-fiorino.github.io/en/llms.txt)

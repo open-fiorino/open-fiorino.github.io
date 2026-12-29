@@ -1,3 +1,5 @@
-# OpenFiorino: the old address of the site
+# OpenFiorino: the pages of the site
 
-The site is now at https://the-attic-lab.github.io. These pages only lead there, so old links keep working.
+The finished pages of https://open-fiorino.github.io. They are made by a script, so a change made here is lost with the next version of the site.
+
+Something is wrong on the site or in the app? Say so in the [repository of the app](https://github.com/the-attic-lab/open-fiorino/issues).

@@ -1,3 +1,1214 @@
 # OpenFiorino
 
-This file is now at https://the-attic-lab.github.io/en/llms-full.txt
+> OpenFiorino is a free, open source app for household finances that you run on your own computer or NAS server with Docker. It brings together an envelope budget, investment results day by day, and loans. It speaks Polish and English, knows Polish banks, brokers and taxes, and the database with your data stays with you.
+
+- **What it is:** An app for household finances: an envelope budget, investments day by day, and loans.
+- **Who it is for:** Households in Poland. The app is in Polish and English and knows Polish banks and brokers, the retirement accounts IKE, IKZE and PPK, Polish treasury bonds and the PIT-38 tax return on capital gains.
+- **Where it runs:** On your own computer or NAS server, in a browser. There is no cloud version and no app in the stores.
+- **Requirements:** Docker with Docker Compose 2, about 100 MB of memory in everyday use and about 2 GB while building. Tried on Linux x86-64.
+- **Data:** In a PostgreSQL database on the same device, with a daily copy beside it. No telemetry and no bank passwords.
+- **What leaves the server:** Requests for exchange rates and public indexes, and after a price source is chosen also symbols, ISIN numbers, names of companies and ranges of dates. No amounts ever go there. Once a bank is connected, transactions and balances pass through Enable Banking. The bank connection, the mailbox and requests to the Polish register of flat prices are off by default. Your own AI agent passes what it reads to its provider.
+- **Share prices:** The setting PRICE_SOURCE: off (the default of a new installation, prices typed in by hand), eodhd (your own key) or yahoo (the terms of Yahoo do not allow automatic fetching). Exchange rates of the National Bank of Poland always work.
+- **Bank connection:** The recommended way to add transactions, off by default. Through Enable Banking, read-only, once a day or with a click, for the Polish banks on the list of Enable Banking. It needs the setting OPENFIORINO_SECRET_KEY, an address with HTTPS in PUBLIC_URL and your own Enable Banking key for private use. Enable Banking sees the numbers of the connected accounts, their owner, balances and transactions. We have not tried it with a real bank yet.
+- **Files to import:** Banks: Alior, BNP Paribas, Erste, ING, mBank, Millennium, Pekao, PKO BP and Revolut, as their Polish branches export them. Brokers: XTB, Bossa and Interactive Brokers. Also MT940 and any CSV.
+- **What it does not do:** It does not order transfers or trades, know bank passwords, give advice or file tax returns.
+- **AI agent:** It has an MCP server at /api/mcp. A key is created in App settings → Your account → AI agent (MCP), read only or read and write.
+- **Signing in:** A password with optional two-step sign-in, passkeys and one OpenID Connect provider. They are chosen with the setting SIGN_IN_METHODS; by default only the password. An account is recovered with a one-time link from the server, without e-mail.
+- **Licence:** The app is free and its code is open under the AGPL-3.0-only licence. You may use the app, change it and share it. Whoever passes it on to others, or lets them use a changed version, also over a network, has to give them the code under the same licence. https://www.gnu.org/licenses/agpl-3.0.html
+- **Where to download it:** https://github.com/the-attic-lab/open-fiorino
+
+## Questions
+
+### What is OpenFiorino?
+
+OpenFiorino is a free, open source app for household finances that you run on your own computer or NAS server with Docker. It brings together an envelope budget, investment results day by day, and loans. It speaks Polish and English, knows Polish banks, brokers and taxes, and the database with your data stays with you.
+
+### Do I have to give my bank password?
+
+No. We recommend connecting a bank through Enable Banking: you sign in on the page of the bank, and OpenFiorino can only read transactions and balances. It is off by default, and we have not tried it with a real bank yet. You can also download a statement (CSV or MT940) and upload it in Import. Repeated transactions are skipped.
+
+### What do I need to run it?
+
+A computer or a NAS server with Docker. Everyday use takes about 100 MB of memory; building it during installation and updates takes about 2 GB.
+
+### Can I open it away from home?
+
+Yes, in the browser of the phone. We recommend Tailscale Serve: then only your own devices see the app. Tailscale Funnel works too, but it shows the sign-in page to the whole internet.
+
+### Does OpenFiorino advise what to buy?
+
+No. It shows data and gives no advice. It is not connected with any bank or broker, Yahoo, EODHD or the National Bank of Poland.
+
+## What you need to run OpenFiorino
+
+> A computer or a NAS server with Docker, about 2 GB of memory while it installs and about 100 MB in everyday use.
+
+Tried on version 0.1.0, 2026-12-28. Page: https://open-fiorino.github.io/en/guides/requirements
+
+### In short
+
+A computer or a NAS server with Docker is enough. Everyday use takes about 100 MB of memory. It needs the most, about 2 GB, for a moment during installation and updates, because the app is built on your machine.
+
+### What you need
+
+- A device that is on when you want to look at your finances
+- Docker with Docker Compose version 2 or newer
+- A browser on a computer or a phone. There is no app in the stores and you do not need one
+
+### In numbers and in everyday use
+
+#### How much of what
+
+| What      | Everyday use                                                  | Installing and updating           |
+| --------- | ------------------------------------------------------------- | --------------------------------- |
+| Memory    | about 70 MB for the app and 20-40 MB for the database         | about 2 GB. It fails with 1 GB    |
+| Disk      | images: 376 MB for the app and 433 MB for the database        | more for a moment                 |
+| Internet  | exchange rates and indexes; share prices if you pick a source | yes, to download parts of the app |
+| Processor | any, tried on Linux with x86-64                               | the same                          |
+
+Uploading a very large file takes up to 512 MB more for a few seconds. We have not tried macOS, Windows or ARM processors yet.
+
+#### What using it looks like
+
+1. You [install the app](https://open-fiorino.github.io/en/guides/installation.md) once and create an account.
+
+2. You open it in a browser, like any page. On a phone, at home and away, it works [through Tailscale](https://open-fiorino.github.io/en/guides/access-from-a-phone.md).
+
+3. Transactions come every day from a [connected bank](https://open-fiorino.github.io/en/guides/first-setup.md) (recommended), or you upload a statement in **Import**. Broker history is uploaded from a file. Operations it already has are skipped.
+
+4. You look into your [envelopes](https://open-fiorino.github.io/en/guides/envelopes.md), portfolio or loan. A [copy of the data](https://open-fiorino.github.io/en/guides/backup-and-updates.md) is made every day by itself; you set up a second one, on another disk, once.
+
+### How to know it works
+
+The command `docker compose version` prints version 2 or newer, and the disk and memory have as much room as in the table.
+
+### When something goes wrong
+
+- **The NAS server has only 1 GB of memory** That is enough for everyday use, but building will stop half way. Build the image on another computer with the same kind of processor and move it, as in the [installation guide](https://open-fiorino.github.io/en/guides/installation.md).
+- **You do not know whether your NAS supports Docker** Look in its app store for a package called Docker or Container Manager. The app does not run without it.
+
+### Instructions for an agent
+
+```text
+Task: Check whether OpenFiorino can run on this computer and say what is missing.
+
+The whole guide: https://open-fiorino.github.io/en/guides/requirements.md
+
+Work in order and check the result of every step. When something does not agree, stop and ask the person.
+
+Check before you start:
+- A terminal on the device where the app is going to run
+
+Commands:
+docker --version
+docker compose version
+docker info --format '{{.MemTotal}} bytes of memory, {{.Architecture}}'
+df -h .
+
+How to know it worked:
+- Docker Compose is version 2 or newer
+- Docker has at least 2 GB of memory for building the app
+- The disk has a few GB free
+
+Ask the person before:
+- you install or update Docker
+- you delete anything to make room
+
+Limits:
+- Do not run `docker system prune`, as it may delete someone else's data
+```
+
+## How to install OpenFiorino
+
+> Installing with Docker on a computer or a NAS server, from an empty folder to the first account.
+
+Tried on version 0.1.0, 2026-12-28. Page: https://open-fiorino.github.io/en/guides/installation
+
+### In short
+
+Download the app, set your own database password and start everything with `docker compose up -d`. Then open `http://localhost:4400` and create the first account.
+
+### What you need
+
+- Docker with Docker Compose and 2 GB of free memory while it builds. Details are in the [requirements](https://open-fiorino.github.io/en/guides/requirements.md)
+- Git and a terminal. On Windows, a WSL terminal
+
+### Step by step
+
+#### Download and start
+
+1. Download the app and go into its folder. Run all the next commands there.
+
+   ```
+   git clone https://github.com/the-attic-lab/open-fiorino openfiorino && cd openfiorino
+   ```
+
+2. Set your own database password. Do it before the first start, as the database remembers the one it was made with.
+
+   ```
+   grep -v '^POSTGRES_PASSWORD=' .env.example > .env && echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> .env
+   ```
+
+3. Start it. The first time the app is built, which may take a few minutes.
+
+   ```
+   docker compose up -d
+   ```
+
+4. Open `http://localhost:4400` on the same computer and click **Create account**. The password must have at least 12 characters.
+
+5. Go on to the [first setup](https://open-fiorino.github.io/en/guides/first-setup.md).
+
+#### Open it in the home network
+
+By default the app answers only on the computer it runs on.
+
+1. Change two lines in the file `.env`. In the second one put the address of your server.
+
+   ```
+   OPENFIORINO_BIND=0.0.0.0
+   PUBLIC_URL=http://nas.local:4400
+   ```
+
+2. Load the change and open that address on another device.
+
+   ```
+   docker compose up -d
+   ```
+
+> **This connection is not encrypted.** Do this only in a home network you trust, and do not forward this port on the router. For a phone and for access from outside, [Tailscale](https://open-fiorino.github.io/en/guides/access-from-a-phone.md) is better, and then you can skip this change.
+
+#### When the NAS has too little memory
+
+Build an image with a version number on a stronger computer and move it. The NAS server then needs neither the code nor 2 GB of memory. There is no ready image to download yet.
+
+1. On a computer with the same kind of processor and with Node 24, download the app and build the image. The command prints its name with the number.
+
+   ```
+   npm run image && docker save openfiorino:0.1.0 -o openfiorino.tar
+   ```
+
+2. Move `openfiorino.tar` to an empty folder on the NAS server and load it.
+
+   ```
+   docker load -i openfiorino.tar
+   ```
+
+3. In that folder save the file `compose.yml`.
+
+   ```
+   name: openfiorino
+   services:
+     app:
+       image: openfiorino:0.1.0
+       restart: unless-stopped
+       depends_on:
+         db:
+           condition: service_healthy
+       env_file: .env
+       environment:
+         DATABASE_URL: postgres://openfiorino:${POSTGRES_PASSWORD}@db:5432/openfiorino
+       ports: ['127.0.0.1:4400:4400']
+       read_only: true
+       cap_drop: [ALL]
+       security_opt: ['no-new-privileges:true']
+       mem_limit: 800m
+       volumes: ['backups:/backups']
+     db:
+       image: postgres:18-alpine
+       restart: unless-stopped
+       environment:
+         POSTGRES_USER: openfiorino
+         POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+         POSTGRES_DB: openfiorino
+       volumes: ['db:/var/lib/postgresql']
+       healthcheck:
+         test: ['CMD', 'pg_isready', '-U', 'openfiorino', '-h', '127.0.0.1']
+         interval: 5s
+         retries: 30
+   volumes:
+     db:
+     backups:
+   ```
+
+4. Beside it make the file `.env` and start the app.
+
+   ```
+   echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env && docker compose up -d
+   ```
+
+Here the port and access from the home network are changed in the line `ports`, not with `OPENFIORINO_PORT` and `OPENFIORINO_BIND`.
+
+#### Stop or remove it
+
+| What you want to do               | Command                  | Data           |
+| --------------------------------- | ------------------------ | -------------- |
+| Stop for a while                  | `docker compose stop`    | stays          |
+| Start again                       | `docker compose start`   | stays          |
+| Remove the app, keep the database | `docker compose down`    | stays          |
+| Remove everything                 | `docker compose down -v` | **is deleted** |
+
+The last one also deletes the copies the app makes by itself. First save a [copy of the data](https://open-fiorino.github.io/en/guides/backup-and-updates.md) somewhere else.
+
+### How to know it works
+
+`docker compose ps` shows `healthy` beside `app` and `db`, and `http://localhost:4400` shows a page with the button "Create account".
+
+### When something goes wrong
+
+- **"port is already allocated"** Port 4400 is taken. Put another one in the file `.env`, for example `OPENFIORINO_PORT=4480`, and run `docker compose up -d` again.
+- **Building ends with the word "Killed"** There was not enough memory. Free about 2 GB, or build the app on another computer, as in "When the NAS has too little memory".
+- **"password authentication failed for user" in `docker compose logs app`** The database password changed after the first start, and the database remembers the old one. Put the earlier `POSTGRES_PASSWORD` back in `.env`.
+- **"permission denied" on Docker commands** Your system account has no access to Docker. Use `sudo` or add the account to the `docker` group.
+- **"Creating new accounts is turned off on this server."** This is how it should be. The first account closes sign-up; invite the next people with a link on the Household screen.
+
+### Instructions for an agent
+
+```text
+Task: Install OpenFiorino in a new folder and get it to a working sign-in page.
+
+The whole guide: https://open-fiorino.github.io/en/guides/installation.md
+
+Work in order and check the result of every step. When something does not agree, stop and ask the person.
+
+Check before you start:
+- `docker compose version` works and shows version 2 or newer
+- Docker has at least 2 GB of free memory for building
+- Port 4400 is free and the folder `openfiorino` does not exist yet
+
+Commands:
+git clone https://github.com/the-attic-lab/open-fiorino openfiorino
+cd openfiorino
+grep -v '^POSTGRES_PASSWORD=' .env.example > .env
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> .env
+chmod 600 .env
+docker compose up -d
+docker compose ps
+curl -fsS http://127.0.0.1:4400/api/health
+
+How to know it worked:
+- The last command answers {"ok":true}. Starting takes up to half a minute, so try again if it fails
+- `docker compose ps` shows healthy beside app and db
+
+Ask the person before:
+- you use another port than 4400 or another folder
+- you open the app to the home network (`OPENFIORINO_BIND=0.0.0.0`)
+- you use `sudo` or change permissions of Docker
+
+Limits:
+- Do not create the account for the person and do not ask for their password. Give them only the address of the page
+- Do not run `docker compose down -v`, as it deletes the database and its copies
+- Do not print the contents of `.env` in the conversation
+```
+
+## First setup
+
+> The name of the household, two-step sign-in, the first file, a bank connection and other people. Then the settings worth knowing.
+
+Tried on version 0.1.0, 2026-12-26. Page: https://open-fiorino.github.io/en/guides/first-setup
+
+### In short
+
+Name the household, choose pillars and upload one file from a bank or a broker. Right after that turn on two-step sign-in. The rest can wait.
+
+### What you need
+
+- [The app installed](https://open-fiorino.github.io/en/guides/installation.md) and the first account
+- A file from a bank or a broker. There is a ready file with made-up operations to try
+- An authenticator app on a phone, for example Aegis, Google Authenticator or 1Password
+
+### Step by step
+
+#### Start
+
+1. Type the name of the household and choose pillars: **Saving**, **Investing**, **Debts**. The menu shows only those. You can change it later in **App settings**. They are in the menu under your name, and on a phone in the menu, together with the **Household** screen.
+
+2. Pick your bank or broker and upload the file. You see a preview, and the data goes into the app only when you click **Save**.
+
+3. No file at hand? Upload the example `integrations/xtb/examples/cash.xlsx` from the folder of the app. You can undo it in Import.
+
+The app speaks the language of the browser, Polish or English. You can choose another in **App settings → Your account → Name and household**.
+
+#### Secure the account
+
+1. Open **App settings → Your account → Two-step sign-in** and click **Turn on**.
+
+2. Scan the QR code with your phone and type the 6 digits.
+
+3. Save the 10 backup codes somewhere other than the phone. The app shows them only once.
+
+Do you have an address with HTTPS? Then you can use a [passkey](https://open-fiorino.github.io/en/guides/signing-in.md) instead of a password.
+
+#### Connect a bank (recommended)
+
+Transactions and balances then come by themselves, once a day. The app can only read them. It connects through the company Enable Banking, which sees the numbers of the connected accounts, their owner, balances and transactions. The list holds Polish banks.
+
+> **We have not tried this with a real bank yet.** After the first fetch compare a few transactions and the balance with your bank.
+
+1. You need an address with HTTPS, for example [from Tailscale](https://open-fiorino.github.io/en/guides/access-from-a-phone.md). Put it in the file `.env`, in the line `PUBLIC_URL`.
+
+2. If `.env` has no `OPENFIORINO_SECRET_KEY` with a value yet, add this key. It encrypts the data for the bank. Save it in a password manager too.
+
+   ```
+   echo "OPENFIORINO_SECRET_KEY=$(openssl rand -base64 48 | tr -d '\n')" >> .env && docker compose up -d
+   ```
+
+3. In **Import** choose **Connect a bank** and copy the return address.
+
+4. Create an account at [Enable Banking](https://enablebanking.com/cp/applications) and add a "Production" application. Generate the key in the browser and paste the copied address as the return address. The browser downloads a `.pem` file.
+
+5. At that application choose "Activate by linking accounts" and link your accounts. The app will see only these.
+
+6. Back in the app, drop the `.pem` file, tick the consent and save. Pick the bank, agree on its page and say where the transactions of each account should go.
+
+The consent lasts as long as the bank allows, at most 180 days. The app reminds you of it, and **Renew the consent** fetches the missing days. This mode of Enable Banking is only for your own accounts and private use, so everyone in the household has a key of their own.
+
+#### Where to get the files
+
+This is the other way to get bank transactions, and for a broker the only one besides typing them in.
+
+The app knows the files of Polish banks and brokers. A bank from another country works too when it exports MT940 or CSV.
+
+| From                                                         | File                       | What it becomes                    |
+| ------------------------------------------------------------ | -------------------------- | ---------------------------------- |
+| Alior, Erste, ING, mBank, Millennium, Pekao, PKO BP, Revolut | CSV                        | spending, income, envelopes        |
+| BNP Paribas                                                  | Excel                      | spending, income, envelopes        |
+| Another bank                                                 | MT940 or CSV               | the same; you point to the columns |
+| XTB                                                          | Excel, CSV, HTML           | the portfolio day by day           |
+| Bossa                                                        | CSV                        | the portfolio day by day           |
+| Interactive Brokers                                          | XML or CSV from Flex Query | the portfolio day by day           |
+| Another broker                                               | CSV or Excel               | the same; you point to the columns |
+
+For some banks we know the layout of the file only from its description. Import says so when you upload it. Then compare a few operations and the balance.
+
+#### Choose a source of share prices
+
+A new installation does not fetch share prices. The chart works at once, but between operations it is only an estimate from their prices. You can type in the current price: open the share in **Assets** and click **Enter price**.
+
+You can also choose a source, one for the whole server:
+
+| Source  | What it gives                                  | What to remember                                                                                                                                                                 |
+| ------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `off`   | fetches nothing, as at the start               | you type prices in                                                                                                                                                               |
+| `yahoo` | prices, splits and dividends of many exchanges | **the terms of Yahoo do not allow automatic fetching of data.** The decision and responsibility are yours                                                                        |
+| `eodhd` | the same, with your own EODHD key              | [price list](https://eodhd.com/pricing) of 25 December 2026: the whole world for USD 19.99 a month; for free 20 requests a day and a year of history. Without the Milan exchange |
+
+> We tried EODHD only with a pretend server, not yet with a real key.
+
+1. Put your choice into the file `.env`, and for EODHD the key too.
+
+   ```
+   PRICE_SOURCE=eodhd
+   PRICE_API_KEY=your-key
+   ```
+
+2. Run `docker compose up -d`.
+
+Exchange rates of the National Bank of Poland, prices of Polish treasury bonds and inflation are fetched by themselves, also with `off`. Changing the source does not delete saved prices, and typed-in prices count on days without a quote.
+
+#### Invite your household
+
+1. On the **Household** screen click **Invite someone**, type their e-mail and choose a role.
+
+2. Copy the link and give it to that person. It works once, for 7 days.
+
+| Role              | What they can do                               |
+| ----------------- | ---------------------------------------------- |
+| Admin             | everything: changes data, invites, gives roles |
+| Import and export | looks, uploads files, downloads data           |
+| Read only         | only looks                                     |
+| Child account     | sees their own accounts, envelopes and jars    |
+
+For each of your accounts you choose whether others see it in full, only its balance, or not at all.
+
+#### Settings of the server
+
+They are in the file `.env`. After a change run `docker compose up -d`.
+
+| Setting                  | What it is for                                                                                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OPENFIORINO_PORT`       | a port other than 4400                                                                                                                                         |
+| `PUBLIC_URL`             | the address you open the app at. Password links begin with it                                                                                                  |
+| `TRUST_PROXY`            | `1` when the app is behind Tailscale or another proxy                                                                                                          |
+| `SIGNUP`                 | `first`: only the first account, `closed`: nobody. Invitations to a household always work                                                                      |
+| `SIGN_IN_METHODS`        | [ways to sign in](https://open-fiorino.github.io/en/guides/signing-in.md): `password`, `passkey`, `oidc`. At first only the password                                                            |
+| `PRICE_SOURCE`           | source of share prices: `off`, `yahoo` or `eodhd`, described above                                                                                             |
+| `OPENFIORINO_SECRET_KEY` | turns on the bank connection, import from a mailbox and passwords of PDF files. Keep it apart from the copies                                                  |
+| `BACKUPS_KEPT`           | how many daily [copies of the database](https://open-fiorino.github.io/en/guides/backup-and-updates.md) stay, 14 at first                                                                       |
+| `SALES_REGISTER`         | `on` lets the app ask the Polish public register what flats nearby were sold for, when someone agrees to it in the form of a home. It gets only the rough area |
+| `BOND_TABLES`            | `on` when you have Polish treasury bonds with interest every month (ROR, DOR)                                                                                  |
+
+Sources of prices and rates get symbols, ISIN numbers, names of companies and dates, never amounts. Transactions from a connected bank pass through Enable Banking.
+
+### How to know it works
+
+The Dashboard shows your numbers, and in **App settings → Your account** two-step sign-in no longer says "Off".
+
+### When something goes wrong
+
+- **A share says "no prices" or its value does not move** A new installation does not fetch share prices. Type the price in or choose a source, as in "Choose a source of share prices".
+- **The app does not recognise the file** Say whether it is from a bank or a broker, then point to the columns with the date, amount and description.
+- **The phone with the codes and the backup codes are both gone** The person who runs the server turns off the second step with `docker compose exec app openfiorino two-factor off ola@example.com`.
+- **Someone forgot their password** The app sends no e-mail. `docker compose exec app openfiorino link ola@example.com` prints a one-time link that works for an hour.
+- **A change in `.env` does nothing** Run `docker compose up -d`. `docker compose restart` alone does not read this file.
+
+### Questions
+
+#### Where do share prices come from?
+
+From the source you choose. At first it is off and prices are typed in. You can give your own EODHD key or turn on Yahoo Finance, but its terms do not allow automatic fetching of data. Exchange rates of the National Bank of Poland are fetched by themselves.
+
+#### Will OpenFiorino file my Polish tax return for me?
+
+No. For PIT-38, the return on capital gains, it shows the amounts to copy, with a printout and a CSV file.
+
+### Instructions for an agent
+
+```text
+Task: Help finish setting up OpenFiorino after it was installed. Change only the settings of the server; the person does the rest in a browser.
+
+The whole guide: https://open-fiorino.github.io/en/guides/first-setup.md
+
+Work in order and check the result of every step. When something does not agree, stop and ask the person.
+
+Check before you start:
+- You are in the folder of the app, where `compose.yml` is
+- `docker compose ps` shows healthy beside app and db
+
+Commands:
+docker compose exec -T app openfiorino accounts
+# source of share prices, only after the person decides: in .env set PRICE_SOURCE=off, yahoo or eodhd
+# with eodhd the person types PRICE_API_KEY into .env
+# key for the bank connection, the mailbox and passwords of PDF files, only when the person wants it
+# and .env has no OPENFIORINO_SECRET_KEY with a value yet:
+grep -v '^OPENFIORINO_SECRET_KEY=' .env > .env.new
+echo "OPENFIORINO_SECRET_KEY=$(openssl rand -base64 48 | tr -d '\n')" >> .env.new
+mv .env.new .env && chmod 600 .env
+docker compose up -d
+
+How to know it worked:
+- `docker compose ps` shows healthy beside app again
+- In the result of `openfiorino accounts` the column TWO-STEP says who has two-step sign-in on
+
+Ask the person before:
+- you change anything in `.env`
+- you set `PRICE_SOURCE`. With `yahoo` say that the terms of Yahoo do not allow automatic fetching, and with `eodhd` that it needs an own key and usually a paid plan
+- you make a password link or turn off someone's two-step sign-in
+
+Limits:
+- Do not replace an existing `OPENFIORINO_SECRET_KEY`, as saved passwords and bank keys would be lost
+- Do not change `POSTGRES_PASSWORD` in a running installation
+- Do not turn on `yahoo` without a clear decision of the person, even when prices are missing
+- Do not ask to paste an EODHD key, an account password, codes, bank files or the `.pem` file of Enable Banking into the conversation
+```
+
+## What envelopes are and how to use them
+
+> An envelope is an amount for a month for one kind of spending. An example, the first setup and everyday use.
+
+Tried on version 0.1.0, 2026-12-26. Page: https://open-fiorino.github.io/en/guides/envelopes
+
+### In short
+
+An envelope is the amount you want to spend in a month on one thing, for example food. Purchases from your bank go into it by themselves, so you see how much is left. The money stays in your account the whole time.
+
+### What you need
+
+- The app running with the Saving pillar on
+- Best of all, transactions from the last three months, from a [connected bank](https://open-fiorino.github.io/en/guides/first-setup.md) or a statement. Without them you type the amounts in
+
+### How it works
+
+#### An example
+
+The household has an income of 8,400 zł. It can be divided like this:
+
+| Where              | Amount   | What it is                               |
+| ------------------ | -------- | ---------------------------------------- |
+| Fixed costs        | 840 zł   | rent and subscriptions, summed by itself |
+| Envelope Food      | 720 zł   | purchases from food shops go here        |
+| Envelope Transport | 250 zł   | fuel goes here                           |
+| Other envelopes    | 300 zł   | eating out, health, fun                  |
+| Jar Holidays       | 600 zł   | grows from month to month                |
+| To distribute      | 5,690 zł | has no job yet                           |
+
+After purchases of 472 zł, 248 zł is left in the Food envelope. That is all there is to this method.
+
+#### Set them up for the first time
+
+1. Connect a bank or upload a statement in **Import**, then open **Envelopes**.
+
+2. Check the suggested amounts. They are the average of three full months, rounded up to 10 zł. Skip the envelopes you do not need.
+
+3. Click **Let's start**.
+
+4. Divide the green amount **to distribute** with the button **Distribute**, or leave it as a reserve.
+
+#### Day to day
+
+1. Look at the envelope before you buy something. The big number is what is left.
+
+2. When one runs short, drag one envelope onto another and type the amount. On a phone use **Move money** inside the envelope.
+
+3. At the end of the month the rest goes back to the pool or stays in the envelope. You choose this for each one.
+
+#### An envelope, a fixed cost or a jar
+
+| Kind         | When                                 | What happens after a month |
+| ------------ | ------------------------------------ | -------------------------- |
+| For spending | you watch how much is left           | it starts again            |
+| Fixed cost   | the amount is similar every month    | it waits for the next date |
+| Jar          | you save for a goal or for surprises | the money adds up          |
+
+Add new ones with the button **New envelope**.
+
+### How to know it works
+
+On the **Envelopes** screen every envelope has an amount and a bar, and new purchases make what is left smaller.
+
+### When something goes wrong
+
+- **A purchase went to the wrong envelope** Open the envelope, click the purchase and pick the right one. This changes only that purchase. To send the shop elsewhere for good, open the right envelope, click **Change** and add it under **What comes here by itself**.
+- **Some spending has "No envelope"** These are shops the app does not know. Pick an envelope once and the next purchases go there by themselves.
+- **"Distributed too much"** Envelopes, fixed costs and jars add up to more than the income. Make one of the amounts smaller.
+- **A transfer to your own account looks like spending** Connect the bank of the other account too, or upload its statement. Then the app sees that it is a transfer between your own accounts.
+
+### Questions
+
+#### Are envelopes separate accounts?
+
+No. The money stays where it is. An envelope is an amount for a month for one kind of spending.
+
+#### Will others in my household see my spending?
+
+Only what you show them. For each account you choose: full view, balance only or hidden. You can hide a present too.
+
+### Instructions for an agent
+
+```text
+Task: Show the person where the money in the envelopes of OpenFiorino is running out this month, and suggest what to move.
+
+The whole guide: https://open-fiorino.github.io/en/guides/envelopes.md
+
+Work in order and check the result of every step. When something does not agree, stop and ask the person.
+
+Check before you start:
+- The person created a key in App settings → Your account → AI agent (MCP). "Read only" is enough for reading
+- This computer can open the address of the app
+
+Commands:
+# Claude Code; in another program give the same address and header
+claude mcp add --transport http openfiorino http://localhost:4400/api/mcp --header "Authorization: Bearer KEY"
+# then the MCP tools:
+get_envelopes              # envelopes, fixed costs and jars of a month
+search_bank_transactions   # what the spending is made of
+move_envelope_money        # moving money; first with dryRun: true
+
+How to know it worked:
+- What is left in the envelopes adds up to the same as on the Envelopes screen
+- The answer with dryRun has `saved: false`, and after the person agrees `saved: true`
+
+Ask the person before:
+- you move any money (show the result of the dry run and the amounts)
+- you change the category of a purchase or add a rule for the future
+
+Limits:
+- Do not change the amounts of envelopes for good. The MCP tools do not do that, so tell the person what to type
+- Do not paste the key into files, commands in a repository or a conversation with another tool
+- Do not advise on investments. Show numbers
+```
+
+## Access away from home: Tailscale Serve and Funnel
+
+> How to open the app on a phone through Tailscale. Privately with Serve (recommended) or publicly with Funnel.
+
+Tried on version 0.1.0, 2026-12-26. Page: https://open-fiorino.github.io/en/guides/access-from-a-phone
+
+### In short
+
+Install Tailscale on the server and the phone, and on the server run `tailscale serve --bg 4400`. Only your own devices will see the app. Funnel works too, but it shows the sign-in page to the whole internet, so keep it for exceptions.
+
+### What you need
+
+- [The app installed](https://open-fiorino.github.io/en/guides/installation.md) on port 4400
+- A Tailscale account and the [Tailscale app](https://tailscale.com/docs/install) version 1.52 or newer on the server and on the phone
+- [Two-step sign-in](https://open-fiorino.github.io/en/guides/first-setup.md) on every account with a password
+
+### Step by step
+
+#### Serve or Funnel
+
+| What we compare        | Serve (recommended)          | Funnel                                  |
+| ---------------------- | ---------------------------- | --------------------------------------- |
+| Who can open the page  | only devices in your network | **anyone on the internet**              |
+| Tailscale on the phone | needed                       | not needed                              |
+| When                   | every day                    | when it cannot be installed on a device |
+
+> We have not run the Tailscale commands of this guide. They come from the official documentation of [Serve](https://tailscale.com/docs/reference/tailscale-cli/serve) and [Funnel](https://tailscale.com/docs/features/tailscale-funnel) of 25 December 2026. The settings of the app, passkeys included, were tried behind a local proxy with HTTPS.
+
+#### Prepare the app
+
+1. Check the name of the server in the Tailscale console and change it if you need to. **Once HTTPS is on, the name of the computer and of the network goes into a [public register of certificates](https://tailscale.com/docs/how-to/set-up-https-certificates) and stays there for good.** It should hold no surname or address.
+
+2. Put into the file `.env` the address you will open the app at. You will find yours in the Tailscale console.
+
+   ```
+   TRUST_PROXY=1
+   PUBLIC_URL=https://server.your-network.ts.net
+   OPENFIORINO_BIND=127.0.0.1
+   ```
+
+3. Load the changes. Thanks to the last line, the app can be reached only from this computer or through Tailscale.
+
+   ```
+   docker compose up -d
+   ```
+
+At such an address you can also turn on [passkeys](https://open-fiorino.github.io/en/guides/signing-in.md). They are tied to the name of the server, so settle it for good first.
+
+#### Privately: Tailscale Serve
+
+1. Start sharing. It works in the background, also after the server restarts.
+
+   ```
+   tailscale serve --bg 4400
+   ```
+
+2. Check the address.
+
+   ```
+   tailscale serve status
+   ```
+
+3. On the phone turn on Tailscale and open that address. In the menu of the browser choose **Add to Home Screen**.
+
+4. A household member needs Tailscale too. [Share with them](https://tailscale.com/docs/features/sharing) only this one server in the console. Then they sign in to their own account in the app.
+
+5. When you no longer need it, turn it off.
+
+   ```
+   tailscale serve --https=443 off
+   ```
+
+#### Publicly: Tailscale Funnel
+
+> **Funnel shows the sign-in page to the public internet.** Anyone can open it and guess passwords. The documentation of the app advises against such access to household finances. If you can, stay with Serve.
+
+1. Secure the app first. Every point is needed.
+
+   - Two-step sign-in on **every** account that has a password. The columns `SIGN-IN` and `TWO-STEP` show it:
+
+     ```
+     docker compose exec app openfiorino accounts
+     ```
+
+   - A long password that you use nowhere else.
+   - Sign-up closed: `.env` has `SIGNUP=first` or `SIGNUP=closed`, never `open`.
+   - The newest version of the app and a fresh [copy of the data](https://open-fiorino.github.io/en/guides/backup-and-updates.md).
+
+2. Turn on Funnel. On the same port it replaces Serve, as one port is either private or public.
+
+   ```
+   tailscale funnel --bg 4400
+   ```
+
+3. Open the address on a device without Tailscale. For the first days watch who tries to sign in.
+
+   ```
+   docker compose logs app | grep Access
+   ```
+
+4. Turn Funnel off as soon as you do not need it. Otherwise it keeps working, also after a restart.
+
+   ```
+   tailscale funnel --https=443 off
+   ```
+
+5. Make sure that nothing is public. Then you can go back to Serve.
+
+   ```
+   tailscale funnel status
+   ```
+
+### How to know it works
+
+A phone with Wi-Fi off opens the address `https://…ts.net` and shows the sign-in page. With Serve, once Tailscale is off on the phone, the same page no longer opens.
+
+### When something goes wrong
+
+- **Tailscale asks you to open a link** The first time you have to turn on HTTPS or Funnel in the admin console. Open the link and confirm.
+- **"Access denied" with `tailscale serve`** On Linux put `sudo` in front.
+- **The Funnel address does not open** The public address may take up to 10 minutes to appear. Funnel works only on ports 443, 8443 and 10000.
+- **After a few months the phone does not see the server** By default a device has to sign in to Tailscale again after 180 days. For the server you can turn this off in the admin console, under **Machines**, with **Disable Key Expiry**.
+- **After a few wrong passwords nobody can sign in** Without `TRUST_PROXY=1` all devices look like one, so the mistakes of others block you too. Add this setting to `.env` and run `docker compose up -d`.
+
+### Instructions for an agent
+
+```text
+Task: Share OpenFiorino with the person's own devices through Tailscale Serve. Turn on Funnel only when the person clearly asks for it.
+
+The whole guide: https://open-fiorino.github.io/en/guides/access-from-a-phone.md
+
+Work in order and check the result of every step. When something does not agree, stop and ask the person.
+
+Check before you start:
+- You are in the folder of the app and `docker compose ps` shows healthy beside app
+- `tailscale version` shows 1.52 or newer and `tailscale status` works
+- `tailscale serve status` is empty, or you know what already runs there
+- The person knows that the name of the device and of the network goes into a public register of certificates
+
+Commands:
+# in .env, with the real address from `tailscale status --json` (field Self.DNSName):
+#   TRUST_PROXY=1
+#   PUBLIC_URL=https://NAME.YOUR-NETWORK.ts.net
+#   OPENFIORINO_BIND=127.0.0.1
+docker compose up -d
+tailscale serve --bg 4400
+tailscale serve status
+# turning it off:
+#   tailscale serve --https=443 off
+# ONLY after clear consent to access from the whole internet:
+#   docker compose exec -T app openfiorino accounts   # TWO-STEP has to be on for everyone with a password
+#   tailscale funnel --bg 4400
+#   tailscale funnel status
+#   turning it off: tailscale funnel --https=443 off
+
+How to know it worked:
+- `tailscale serve status` shows an https address and a proxy to http://127.0.0.1:4400
+- curl -fsS https://NAME.YOUR-NETWORK.ts.net/api/health answers {"ok":true} from another device in this network
+- Without consent to Funnel, `tailscale funnel status` shows no public address
+
+Ask the person before:
+- you turn on HTTPS in the Tailscale console, as it publishes the name of the device
+- you turn on Funnel. Say plainly that anyone on the internet will see the sign-in page
+- you change existing Serve or Funnel settings on this device
+- you change `PUBLIC_URL` when someone has a passkey (`passkey` in `openfiorino accounts`), as the old one will stop working
+
+Limits:
+- Do not run `tailscale serve reset` or `tailscale funnel reset`, as they delete other settings too
+- Do not turn on Funnel when someone has a password without two-step sign-in, or `.env` has `SIGNUP=open`
+- Do not open ports on the router
+```
+
+## Signing in: password, passkey, own provider
+
+> Three ways to sign in, how to turn them on and how to get back into an account after losing a phone or a password.
+
+Tried on version 0.1.0, 2026-12-26. Page: https://open-fiorino.github.io/en/guides/signing-in
+
+### In short
+
+At first the password works, and two-step sign-in is worth adding to it. A passkey replaces both with a finger, a face or a PIN, but it needs an address with HTTPS. Before you turn the password off, everyone must have another way.
+
+### What you need
+
+- [The app installed](https://open-fiorino.github.io/en/guides/installation.md) and a terminal in its folder
+- For passkeys, an address with HTTPS and a domain, for example [from Tailscale](https://open-fiorino.github.io/en/guides/access-from-a-phone.md). `localhost` is enough to try
+- For signing in through a provider, your own OpenID Connect server, for example Authentik, Keycloak or Pocket ID
+
+### Step by step
+
+#### Which one to choose
+
+| Way      | What it needs                      | When the phone is gone        |
+| -------- | ---------------------------------- | ----------------------------- |
+| Password | nothing, it works at once          | a backup code                 |
+| Passkey  | HTTPS with a domain or `localhost` | another passkey or a password |
+| Provider | an OpenID Connect server           | depends on the provider       |
+
+You can turn on several at once. Two-step sign-in is described in the [first setup](https://open-fiorino.github.io/en/guides/first-setup.md).
+
+> We tried passkeys and the provider with a virtual device in the Chromium browser and with a pretend provider. Not yet with a real phone, Authentik, Keycloak or Google.
+
+#### Turn on passkeys
+
+1. Settle the address for good. **A passkey works only at the address where it was made.** After a change of the domain everyone adds theirs again.
+
+2. Put the address and the ways into the file `.env`.
+
+   ```
+   PUBLIC_URL=https://server.your-network.ts.net
+   SIGN_IN_METHODS=password,passkey
+   ```
+
+3. Load the change.
+
+   ```
+   docker compose up -d
+   ```
+
+4. Everyone adds their own passkey: **App settings → Your account → Ways to sign in → Add passkey**. Add a spare one on another device too.
+
+With a passkey the app asks for no code, as the device itself checks the finger, the face or the PIN.
+
+#### Connect your own provider
+
+1. At the provider make a client with a secret ("confidential"). The return address is your `PUBLIC_URL` with this ending:
+
+   ```
+   https://server.your-network.ts.net/api/auth/oidc/return
+   ```
+
+2. Put the data from the provider into the file `.env`. `OIDC_ISSUER` must be exactly as the provider gives it and begin with `https://`.
+
+   ```
+   SIGN_IN_METHODS=password,oidc
+   OIDC_ISSUER=https://auth.example.com/application/o/openfiorino/
+   OIDC_CLIENT_ID=identifier
+   OIDC_CLIENT_SECRET=secret
+   OIDC_NAME=Authentik
+   ```
+
+   This example looks like one from Authentik. In Keycloak the address looks like this: `https://auth.example.com/realms/name`.
+
+3. Run `docker compose up -d`. Everyone signs in the old way once more and connects their account in **Ways to sign in**.
+
+#### Turn off the password without cutting anyone off
+
+1. Check what each person has. Whoever has only `password` in the column `SIGN-IN` first adds a passkey or connects the provider.
+
+   ```
+   docker compose exec app openfiorino accounts
+   ```
+
+2. Take `password` out of `SIGN_IN_METHODS` and run `docker compose up -d`. If someone would be left without a way in, the app does not start and gives the number of the account. Nothing is lost then: put the earlier value back.
+
+#### Get back into an account
+
+The app sends no e-mail. The person with access to the server helps.
+
+| What happened                          | What to do                                                           |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| A forgotten password or a lost passkey | `docker compose exec app openfiorino link ola@example.com`           |
+| No phone and no backup codes           | `docker compose exec app openfiorino two-factor off ola@example.com` |
+| The app does not start                 | `docker compose run --rm app openfiorino accounts`                   |
+
+The link works once, for an hour. It lets a person add a passkey, set a password or connect the provider, and signs out their other devices. Whoever opens it first can take over the account, so pass it on safely.
+
+### How to know it works
+
+The sign-in screen shows only the ways that are on, and `docker compose exec app openfiorino accounts` shows in the column `SIGN-IN` what each person uses.
+
+### When something goes wrong
+
+- **The app does not start after the ways to sign in were changed** The reason is in `docker compose logs app`. Most often someone would be left without a way in, or one of the `OIDC_…` settings is missing. Put the earlier value back and run `docker compose up -d`.
+- **"Passkeys only work at the address…"** The app is open at another address than `PUBLIC_URL`, for example by its IP number. Go to the address in the message.
+- **"This … account is not connected to any account"** Sign in as before and connect the account of the provider in **App settings → Your account → Ways to sign in**. The same e-mail is not enough.
+- **"This is the last way to sign in to this account"** Add another way first, then remove this one.
+- **The phone with the passkey is gone** Sign in another way and remove its passkey. If there is no other way, ask for a one-time link, as in "Get back into an account".
+
+### Questions
+
+#### Can I sign in without a password?
+
+Yes, with a passkey: a finger, a face or the PIN of the device. The person who runs the server turns it on with one setting, and the app needs an address with HTTPS. You can also connect your own OpenID Connect server. At first the password works.
+
+### Instructions for an agent
+
+```text
+Task: Turn on the chosen ways to sign in to OpenFiorino so that nobody loses access.
+
+The whole guide: https://open-fiorino.github.io/en/guides/signing-in.md
+
+Work in order and check the result of every step. When something does not agree, stop and ask the person.
+
+Check before you start:
+- You are in the folder of the app and `docker compose ps` shows healthy beside app
+- The person has chosen the ways. `password` stays until they ask to turn it off
+- For `passkey`: `PUBLIC_URL` in .env has https and a domain, or localhost, and it is the address for good
+- For `oidc`: the person made a client at the provider, with a secret and the return address PUBLIC_URL/api/auth/oidc/return
+
+Commands:
+docker compose exec -T app openfiorino accounts     # column SIGN-IN: the ways of each person
+cp .env .env.before-change && chmod 600 .env.before-change
+# in .env set one line:
+#   SIGN_IN_METHODS=password,passkey
+# and with a provider SIGN_IN_METHODS=password,oidc and four values:
+#   OIDC_ISSUER=  OIDC_CLIENT_ID=  OIDC_CLIENT_SECRET=  OIDC_NAME=
+docker compose up -d
+docker compose ps
+docker compose logs app --tail 20
+# going back when the app does not start:
+#   cp .env.before-change .env && docker compose up -d
+# the list of accounts when the app does not start:
+#   docker compose run --rm app openfiorino accounts
+
+How to know it worked:
+- `docker compose ps` shows healthy beside app
+- In `openfiorino accounts` nobody is marked "cut off"
+- The person confirmed that they signed in the new way
+
+Ask the person before:
+- you turn off `password`. First everyone on this server must have another way
+- you change `PUBLIC_URL`, as old passkeys will stop working
+- you change `OIDC_ISSUER`, as connected accounts will have to be connected again
+- you make a one-time link or turn off someone's two-step sign-in
+
+Limits:
+- Do not set `SIGN_IN_CUT_OFF=allow` to get around a refused start. It cuts people off from their accounts
+- Do not print the secret of the provider in the conversation. Let the person type it into `.env`
+- Do not ask for other people's passwords, codes or one-time links
+```
+
+## Backup and updates
+
+> How to make a copy of your data, check it, update the app and go back when something goes wrong.
+
+Tried on version 0.1.0, 2026-12-28. Page: https://open-fiorino.github.io/en/guides/backup-and-updates
+
+### In short
+
+The app copies its database by itself every day and before an update, but onto the same disk. So set up a second copy somewhere else with `openfiorino backup`, and check once that it can be read. `openfiorino restore` brings it back.
+
+### What you need
+
+- The app running and a terminal open in its folder, where `compose.yml` is
+- Linux, macOS or a WSL terminal on Windows. Restoring as written here does not work in PowerShell
+- Another disk or device, best an encrypted one
+
+### Step by step
+
+#### What the app does by itself
+
+| When                                               | How many stay |
+| -------------------------------------------------- | ------------- |
+| Every day                                          | the last 14   |
+| Before an update changes the shape of the database | the last 3    |
+
+This command lists them:
+
+```
+docker compose exec app openfiorino backups
+```
+
+> **These copies lie on the same disk as the database.** When the disk fails, they are lost with it. `docker compose down -v` deletes them too.
+
+Change the number of daily copies in `.env` with `BACKUPS_KEPT`. Zero turns them off.
+
+#### Make a copy to a file
+
+1. Prepare a folder for copies beside the folder of the app.
+
+   ```
+   mkdir -p ../copies
+   ```
+
+2. Make the copy. The app may keep running.
+
+   ```
+   docker compose exec -T app openfiorino backup > ../copies/openfiorino-$(date +%F).dump
+   ```
+
+   At the end you see "The copy is complete."
+
+3. Move the copy to another disk or device. On the same disk it would be lost together with it.
+
+> **The copy holds all your finances and is not encrypted.** Keep it where no stranger will look, and do not send it by e-mail.
+
+#### Save what the copy does not hold
+
+1. The file `.env`, if you have one: the database password, address, port and keys. The most important is `OPENFIORINO_SECRET_KEY`. Without it, keys of Enable Banking and passwords of the mailbox and PDF files have to be given again. Keep this file apart from the copies, for example in a password manager.
+
+2. The files you uploaded from banks and brokers. The app keeps what it read from them, but not the files themselves.
+
+3. The app itself. On a new computer it is installed again.
+
+#### Let the copy go elsewhere by itself
+
+1. Open the schedule with `crontab -e` and add one line. Instead of `/path/to/the/app` put your folder, and instead of `../copies` best of all a folder on another disk.
+
+   ```
+   0 3 * * * cd /path/to/the/app && docker compose exec -T app openfiorino backup > ../copies/night.part && mv ../copies/night.part ../copies/openfiorino-$(date +\%F).dump && find ../copies -name 'openfiorino-*.dump' -mtime +30 -delete
+   ```
+
+   The copy is made at 3 at night, and those older than 30 days go away. It gets its name only when it is whole, so a failed one never replaces a good one.
+
+2. The next day check that the file is there and does not have 0 bytes.
+
+   ```
+   ls -lh ../copies
+   ```
+
+#### Check a copy without touching your data
+
+1. Load it into a separate trial app. Every command must have `-p copy-trial`. Without it the command would work on your real data. Instead of the date put the date of your copy.
+
+   ```
+   docker compose -p copy-trial run --rm -T app openfiorino restore --yes < ../copies/openfiorino-2026-12-28.dump
+   ```
+
+2. Start it on another port.
+
+   ```
+   OPENFIORINO_PORT=4401 MAIL_CHECK_MINUTES=0 docker compose -p copy-trial up -d
+   ```
+
+3. Open `http://127.0.0.1:4401` on the same computer and sign in as usual. Type exactly this address: at `localhost` it would sign you out of the real app.
+
+4. At the end remove the trial app together with its data. **Before you press Enter, check that `-p copy-trial` is there**, as this command deletes a database.
+
+   ```
+   docker compose -p copy-trial down -v
+   ```
+
+#### Restore a copy
+
+> **A restore replaces everything that is in the app now.** Data added after the copy was made is lost. If the app still works, first make a copy of the current data.
+
+1. Stop the app. The database keeps running.
+
+   ```
+   docker compose stop app
+   ```
+
+2. Load the copy.
+
+   ```
+   docker compose run --rm -T app openfiorino restore --yes < ../copies/openfiorino-2026-12-28.dump
+   ```
+
+   A wrong or cut file changes nothing. You can also restore a copy the app made by itself. Type its name from the list of `openfiorino backups`:
+
+   ```
+   docker compose run --rm app openfiorino restore NAME --yes
+   ```
+
+3. Start the app. Everyone has to sign in again, and one-time links stop working.
+
+   ```
+   docker compose start app
+   ```
+
+4. If you use an AI agent, look through its keys in the app. Those revoked after the copy was made work again, so revoke them once more.
+
+#### Move the data to another computer
+
+1. Install the app on the new computer but do not start it. Move `.env`. If the address you open the app at changes, correct `PUBLIC_URL` in it, as one-time links begin with it. [Passkeys](https://open-fiorino.github.io/en/guides/signing-in.md) work only at the old address, so whoever uses them should set a password first.
+
+2. Load the copy. The database starts by itself.
+
+   ```
+   docker compose run --rm -T app openfiorino restore --yes < ../copies/openfiorino-2026-12-28.dump
+   ```
+
+3. Start the app and check the data. Only then turn off the old one.
+
+   ```
+   docker compose up -d
+   ```
+
+#### Update the app
+
+1. Write down which version you have and make a copy. This is your way back.
+
+   ```
+   git log -1 --format=%h > ../copies/version.txt
+   ```
+
+   ```
+   docker compose exec -T app openfiorino backup > ../copies/before-update.dump
+   ```
+
+2. Download the new version and start it. The database adapts by itself at the start, and if its shape changes, the app first makes a copy of its own.
+
+   ```
+   git pull && docker compose up -d --build
+   ```
+
+3. Sign in and check that accounts and amounts are as before.
+
+An installation that fetched prices from Yahoo Finance before a source could be chosen still does so. Set another one in the [first setup](https://open-fiorino.github.io/en/guides/first-setup.md).
+
+#### Update an image with a number
+
+This is for an installation [without the code on the server](https://open-fiorino.github.io/en/guides/installation.md). `docker compose exec app openfiorino version` says what runs now.
+
+1. Make a copy as above.
+
+2. Build and load the new image and change its number in `compose.yml`. Then start the app. One number always means the same code, so when `npm run image` refuses, there is no new version with its own number yet.
+
+   ```
+   docker compose up -d
+   ```
+
+3. To go back, stop the app with `docker compose stop app`, put the earlier number in, [restore the copy](#restore-a-copy) and start it again.
+
+#### Go back when an update failed
+
+1. Stop the app and return to the earlier version.
+
+   ```
+   docker compose stop app
+   ```
+
+   ```
+   git checkout $(cat ../copies/version.txt) && docker compose build app
+   ```
+
+2. Restore the copy from before the update. Data added after it is lost. Do not skip this step: an older version does not start on a newer database.
+
+   ```
+   docker compose run --rm -T app openfiorino restore --yes < ../copies/before-update.dump
+   ```
+
+   ```
+   docker compose up -d
+   ```
+
+3. When a corrected version is out, return to normal updates with `git switch main`, then start the update from the beginning.
+
+### How to know it works
+
+After a restore the command prints "Restored" and the number of accounts, and after signing in you see the data of the day of the copy. Try it once on a separate copy of the app before you need it.
+
+### When something goes wrong
+
+- **"The app is running" or "Something is connected to the database"** The app is still running. Stop it with `docker compose stop app` and restore again.
+- **"The copy is from a newer version of the app"** The copy comes from a newer version than the one that runs. Update the app first.
+- **"The copy was not restored. The database is as it was."** The file is wrong or cut short. Nothing has changed, so try another copy.
+- **"The database is from a newer version of the app" in `docker compose logs app`** An older version met a newer database, so the app refused to start and touched nothing. Go back to the new version or restore a copy from before the update.
+- **After an update the app does not start and `docker compose logs app` says "the copy before the update failed"** The copy failed, most often for lack of room, so the app changed nothing in the database. Make room and run `docker compose up -d`.
+- **The file of the copy has 0 bytes** The copy failed, usually because the database was not running. Start the app with `docker compose up -d` and make the copy again.
+- **You have an older copy `backup.sql` made by `pg_dump`** It fits only an empty database. In a new installation start the database alone with `docker compose up -d --wait db`, load the file with `docker compose exec -T db psql -U openfiorino openfiorino < backup.sql`, then start the rest with `docker compose up -d`.
+
+### Instructions for an agent
+
+```text
+Task: Make a copy of the data of OpenFiorino, check that it can be read, then update the app.
+
+The whole guide: https://open-fiorino.github.io/en/guides/backup-and-updates.md
+
+Work in order and check the result of every step. When something does not agree, stop and ask the person.
+
+Check before you start:
+- You are in the folder of the app, where `compose.yml` is
+- `docker compose ps` shows healthy beside app and db
+- `git status --short` shows no changes, and there is room for a copy beside the folder of the app
+
+Commands:
+mkdir -p ../copies
+git log -1 --format=%h > ../copies/version.txt
+docker compose exec -T app openfiorino backups   # copies the app made by itself
+docker compose exec -T app openfiorino backup > ../copies/new.part && mv ../copies/new.part ../copies/before-update.dump
+ls -l ../copies/before-update.dump
+# a trial on a separate database; -p copy-trial is in every command
+docker compose -p copy-trial run --rm -T app openfiorino restore --yes < ../copies/before-update.dump
+docker compose -p copy-trial down -v
+# the update
+git pull && docker compose up -d --build
+docker compose ps
+
+How to know it worked:
+- The copy ends with "The copy is complete." and the file does not have 0 bytes
+- The trial prints "Restored" and the same number of accounts as `docker compose exec -T app openfiorino accounts`
+- After the update `docker compose ps` shows healthy beside app and db
+
+Ask the person before:
+- you start the update when the trial of the copy failed
+- you restore a copy into the real database, as it replaces everything there
+- you delete old copies or add anything to the schedule
+
+Limits:
+- Do not run `down -v` without `-p copy-trial`, as it deletes the real database and the copies the app made by itself
+- Do not send the copy off this device. It holds all the finances of the household and is not encrypted
+```

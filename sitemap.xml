@@ -1,26 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The site moved. Its map is now at https://the-attic-lab.github.io/sitemap.xml -->
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://open-fiorino.github.io/dla-agentow</loc></url>
-<url><loc>https://open-fiorino.github.io/en</loc></url>
-<url><loc>https://open-fiorino.github.io/</loc></url>
-<url><loc>https://open-fiorino.github.io/o-projekcie</loc></url>
-<url><loc>https://open-fiorino.github.io/poradniki</loc></url>
-<url><loc>https://open-fiorino.github.io/en/about</loc></url>
-<url><loc>https://open-fiorino.github.io/en/for-agents</loc></url>
-<url><loc>https://open-fiorino.github.io/en/guides</loc></url>
-<url><loc>https://open-fiorino.github.io/poradniki/dostep-z-telefonu</loc></url>
-<url><loc>https://open-fiorino.github.io/poradniki/instalacja</loc></url>
-<url><loc>https://open-fiorino.github.io/poradniki/koperty</loc></url>
-<url><loc>https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja</loc></url>
-<url><loc>https://open-fiorino.github.io/poradniki/logowanie</loc></url>
-<url><loc>https://open-fiorino.github.io/poradniki/pierwsza-konfiguracja</loc></url>
-<url><loc>https://open-fiorino.github.io/poradniki/wymagania</loc></url>
-<url><loc>https://open-fiorino.github.io/en/guides/access-from-a-phone</loc></url>
-<url><loc>https://open-fiorino.github.io/en/guides/backup-and-updates</loc></url>
-<url><loc>https://open-fiorino.github.io/en/guides/envelopes</loc></url>
-<url><loc>https://open-fiorino.github.io/en/guides/first-setup</loc></url>
-<url><loc>https://open-fiorino.github.io/en/guides/installation</loc></url>
-<url><loc>https://open-fiorino.github.io/en/guides/requirements</loc></url>
-<url><loc>https://open-fiorino.github.io/en/guides/signing-in</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://open-fiorino.github.io/</loc><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en"/></url>
+  <url><loc>https://open-fiorino.github.io/en</loc><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en"/></url>
+  <url><loc>https://open-fiorino.github.io/poradniki</loc><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides"/></url>
+  <url><loc>https://open-fiorino.github.io/en/guides</loc><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides"/></url>
+  <url><loc>https://open-fiorino.github.io/o-projekcie</loc><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/o-projekcie"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/about"/></url>
+  <url><loc>https://open-fiorino.github.io/en/about</loc><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/o-projekcie"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/about"/></url>
+  <url><loc>https://open-fiorino.github.io/dla-agentow</loc><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/dla-agentow"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/for-agents"/></url>
+  <url><loc>https://open-fiorino.github.io/en/for-agents</loc><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/dla-agentow"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/for-agents"/></url>
+  <url><loc>https://open-fiorino.github.io/poradniki/wymagania</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki/wymagania"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides/requirements"/></url>
+  <url><loc>https://open-fiorino.github.io/poradniki/instalacja</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki/instalacja"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides/installation"/></url>
+  <url><loc>https://open-fiorino.github.io/poradniki/pierwsza-konfiguracja</loc><lastmod>2026-12-26</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki/pierwsza-konfiguracja"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides/first-setup"/></url>
+  <url><loc>https://open-fiorino.github.io/poradniki/koperty</loc><lastmod>2026-12-26</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki/koperty"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides/envelopes"/></url>
+  <url><loc>https://open-fiorino.github.io/poradniki/dostep-z-telefonu</loc><lastmod>2026-12-26</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki/dostep-z-telefonu"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides/access-from-a-phone"/></url>
+  <url><loc>https://open-fiorino.github.io/poradniki/logowanie</loc><lastmod>2026-12-26</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki/logowanie"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides/signing-in"/></url>
+  <url><loc>https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides/backup-and-updates"/></url>
+  <url><loc>https://open-fiorino.github.io/en/guides/requirements</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki/wymagania"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides/requirements"/></url>
+  <url><loc>https://open-fiorino.github.io/en/guides/installation</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki/instalacja"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides/installation"/></url>
+  <url><loc>https://open-fiorino.github.io/en/guides/first-setup</loc><lastmod>2026-12-26</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki/pierwsza-konfiguracja"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides/first-setup"/></url>
+  <url><loc>https://open-fiorino.github.io/en/guides/envelopes</loc><lastmod>2026-12-26</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki/koperty"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides/envelopes"/></url>
+  <url><loc>https://open-fiorino.github.io/en/guides/access-from-a-phone</loc><lastmod>2026-12-26</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki/dostep-z-telefonu"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides/access-from-a-phone"/></url>
+  <url><loc>https://open-fiorino.github.io/en/guides/signing-in</loc><lastmod>2026-12-26</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki/logowanie"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides/signing-in"/></url>
+  <url><loc>https://open-fiorino.github.io/en/guides/backup-and-updates</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja"/><xhtml:link rel="alternate" hreflang="en" href="https://open-fiorino.github.io/en/guides/backup-and-updates"/></url>
 </urlset>
