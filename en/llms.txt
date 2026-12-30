@@ -5,7 +5,7 @@
 - **What it is:** An app for household finances: an envelope budget, investments day by day, and loans.
 - **Who it is for:** Households in Poland. The app is in Polish and English and knows Polish banks and brokers, the retirement accounts IKE, IKZE and PPK, Polish treasury bonds and the PIT-38 tax return on capital gains.
 - **Where it runs:** On your own computer or NAS server, in a browser. There is no cloud version and no app in the stores.
-- **Requirements:** Docker with Docker Compose 2, about 100 MB of memory in everyday use and about 2 GB while building. Tried on Linux x86-64.
+- **Requirements:** Docker with Docker Compose 2, about 100 MB of memory and about 1.5 GB of disk. The ready image is for x86-64 and ARM64, tried on Linux x86-64. Building from the code needs 2 GB of memory.
 - **Data:** In a PostgreSQL database on the same device, with a daily copy beside it. No telemetry and no bank passwords.
 - **What leaves the server:** Requests for exchange rates and public indexes, and after a price source is chosen also symbols, ISIN numbers, names of companies and ranges of dates. No amounts ever go there. Once a bank is connected, transactions and balances pass through Enable Banking. The bank connection, the mailbox and requests to the Polish register of flat prices are off by default. Your own AI agent passes what it reads to its provider.
 - **Share prices:** The setting PRICE_SOURCE: off (the default of a new installation, prices typed in by hand), eodhd (your own key) or yahoo (the terms of Yahoo do not allow automatic fetching). Exchange rates of the National Bank of Poland always work.
@@ -15,11 +15,12 @@
 - **AI agent:** It has an MCP server at /api/mcp. A key is created in App settings → Your account → AI agent (MCP), read only or read and write.
 - **Signing in:** A password with optional two-step sign-in, passkeys and one OpenID Connect provider. They are chosen with the setting SIGN_IN_METHODS; by default only the password. An account is recovered with a one-time link from the server, without e-mail.
 - **Licence:** The app is free and its code is open under the AGPL-3.0-only licence. You may use the app, change it and share it. Whoever passes it on to others, or lets them use a changed version, also over a network, has to give them the code under the same licence. https://www.gnu.org/licenses/agpl-3.0.html
+- **Docker image:** ghcr.io/the-attic-lab/openfiorino, with the tag latest or a chosen version, for example 0.2.0. No account is needed to download it. The setting OPENFIORINO_VERSION in the file .env keeps the app at one version.
 - **Where to download it:** https://github.com/the-attic-lab/open-fiorino
 
 ## Guides
 
-- [What you need to run OpenFiorino](https://open-fiorino.github.io/en/guides/requirements.md): A computer or a NAS server with Docker, about 2 GB of memory while it installs and about 100 MB in everyday use.
+- [What you need to run OpenFiorino](https://open-fiorino.github.io/en/guides/requirements.md): A computer or a NAS server with Docker and about 100 MB of memory. The ready image builds nothing.
 - [How to install OpenFiorino](https://open-fiorino.github.io/en/guides/installation.md): Installing with Docker on a computer or a NAS server, from an empty folder to the first account.
 - [First setup](https://open-fiorino.github.io/en/guides/first-setup.md): The name of the household, two-step sign-in, the first file, a bank connection and other people. Then the settings worth knowing.
 - [What envelopes are and how to use them](https://open-fiorino.github.io/en/guides/envelopes.md): An envelope is an amount for a month for one kind of spending. An example, the first setup and everyday use.

@@ -1,12 +1,12 @@
 # Czego potrzeba, żeby uruchomić OpenFiorino
 
-> Komputer albo serwer NAS z Dockerem, około 2 GB pamięci na czas instalacji i około 100 MB na co dzień.
+> Komputer albo serwer NAS z Dockerem i około 100 MB pamięci. Gotowy obraz niczego nie buduje.
 
-Sprawdzone na wersji 0.1.0, 2026-12-28. Strona: https://open-fiorino.github.io/poradniki/wymagania
+Sprawdzone na wersji 0.2.0, 2026-12-30. Strona: https://open-fiorino.github.io/poradniki/wymagania
 
 ## W skrócie
 
-Wystarczy komputer albo serwer NAS z Dockerem. Zwykła praca zajmuje około 100 MB pamięci. Najwięcej, około 2 GB, potrzeba na chwilę przy instalacji i aktualizacji, bo program buduje się u Ciebie.
+Wystarczy komputer albo serwer NAS z Dockerem. Program z bazą zajmuje około 100 MB pamięci i około 1,5 GB dysku. Więcej potrzeba tylko wtedy, gdy budujesz go z kodu.
 
 ## Czego potrzeba
 
@@ -18,14 +18,17 @@ Wystarczy komputer albo serwer NAS z Dockerem. Zwykła praca zajmuje około 100 
 
 ### Ile czego
 
-| Co       | Na co dzień                                              | Przy instalacji i aktualizacji     |
-| -------- | -------------------------------------------------------- | ---------------------------------- |
-| Pamięć   | około 70 MB program i 20-40 MB baza                      | około 2 GB. Przy 1 GB się przerywa |
-| Dysk     | obrazy: 376 MB program i 433 MB baza                     | chwilowo więcej                    |
-| Internet | kursy walut i wskaźniki, a ceny akcji po wybraniu źródła | tak, do pobrania części programu   |
-| Procesor | dowolny, sprawdzone na Linuksie z x86-64                 | tak samo                           |
+| Co                 | Gotowy obraz                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Pamięć na co dzień | około 60 MB program i 20-50 MB baza                                                                                   |
+| Pobieranie         | około 210 MB: program 85 MB, baza 125 MB                                                                              |
+| Dysk               | około 840 MB: program 390 MB, baza 450 MB, do tego Twoje dane. Przy aktualizacji mieszczą się obok siebie dwie wersje |
+| Internet           | do pobrania, potem kursy walut i ceny akcji, jeśli wybierzesz źródło                                                  |
+| Procesor           | x86-64 albo ARM64                                                                                                     |
 
-Wgranie bardzo dużego pliku zajmuje na kilka sekund do 512 MB więcej. Na macOS, Windows i procesorach ARM jeszcze tego nie sprawdziliśmy.
+Budowanie z kodu potrzebuje 2 GB wolnej pamięci i około 3 GB dysku. Wgranie bardzo dużego pliku zajmuje na kilka sekund do 512 MB pamięci więcej.
+
+> Sprawdziliśmy to na Linuksie z procesorem x86-64. Na ARM64, macOS i Windows jeszcze nie.
 
 ### Jak się z tego korzysta
 
@@ -43,7 +46,7 @@ Polecenie `docker compose version` wypisuje wersję 2 albo nowszą, a na dysku i
 
 ## Gdy coś nie działa
 
-- **Serwer NAS ma tylko 1 GB pamięci** Do codziennej pracy wystarczy, ale budowanie się przerwie. Zbuduj obraz na innym komputerze z takim samym rodzajem procesora i przenieś go, jak w [poradniku o instalacji](https://open-fiorino.github.io/poradniki/instalacja.md).
+- **Serwer NAS ma tylko 1 GB pamięci** Wystarczy na gotowy obraz. Budowanie z kodu przerwie się, więc wybierz [instalację z obrazu](https://open-fiorino.github.io/poradniki/instalacja.md).
 - **Nie wiesz, czy NAS obsługuje Dockera** Poszukaj w jego sklepie z aplikacjami pakietu Docker albo Container Manager. Bez niego program się nie uruchomi.
 
 ## Instrukcja dla agenta
@@ -66,8 +69,8 @@ df -h .
 
 Po czym poznać, że się udało:
 - Docker Compose jest w wersji 2 albo nowszej
-- Docker ma co najmniej 2 GB pamięci na budowanie programu
-- Na dysku jest kilka GB wolnego miejsca
+- Architektura to x86_64 albo aarch64, bo dla takich jest gotowy obraz
+- Na dysku są co najmniej 2 GB wolnego miejsca
 
 Zapytaj człowieka, zanim:
 - zainstalujesz albo zaktualizujesz Dockera

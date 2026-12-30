@@ -2,7 +2,7 @@
 
 > Jak robić kopię, sprawdzić ją, zaktualizować aplikację i wrócić, gdy coś pójdzie źle.
 
-Sprawdzone na wersji 0.1.0, 2026-12-28. Strona: https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja
+Sprawdzone na wersji 0.2.0, 2026-12-30. Strona: https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja
 
 ## W skrócie
 
@@ -55,7 +55,7 @@ Liczbę codziennych kopii zmienisz w `.env` ustawieniem `BACKUPS_KEPT`. Zero je 
 
 ### Zapisz to, czego kopia nie obejmuje
 
-1. Plik `.env`, jeśli go masz: hasło bazy, adres, port i klucze. Najważniejszy jest `OPENFIORINO_SECRET_KEY`. Bez niego klucze Enable Banking oraz hasła do skrzynki i plików PDF trzeba podać od nowa. Trzymaj ten plik osobno od kopii, na przykład w menedżerze haseł.
+1. Pliki `.env` i `compose.yml`. W pierwszym są hasło bazy, adres, port i klucze. Najważniejszy jest `OPENFIORINO_SECRET_KEY`. Bez niego klucze Enable Banking oraz hasła do skrzynki i plików PDF trzeba podać od nowa. Trzymaj `.env` osobno od kopii, na przykład w menedżerze haseł.
 
 2. Wgrane pliki z banku i od maklera. Aplikacja przechowuje to, co z nich odczytała, ale nie same pliki.
 
@@ -145,55 +145,129 @@ Liczbę codziennych kopii zmienisz w `.env` ustawieniem `BACKUPS_KEPT`. Zero je 
    docker compose up -d
    ```
 
-### Zaktualizuj aplikację
+### Zaktualizuj gotowy obraz
 
-1. Zapisz, jaką masz wersję, i zrób kopię. To Twoja droga powrotna.
+1. Sprawdź, jaką masz wersję, i zapisz jej numer. Potem zobacz na [liście wydań](https://github.com/the-attic-lab/open-fiorino/releases), co jest nowego. Wiersz „To do:” oznacza, że trzeba coś zrobić przy aktualizacji.
 
    ```
-   git log -1 --format=%h > ../kopie/wersja.txt
+   docker compose exec app openfiorino version
+   ```
+
+2. Zrób kopię bazy. To Twoja droga powrotna.
+
+   ```
+   mkdir -p ../kopie && docker compose exec -T app openfiorino backup > ../kopie/przed-aktualizacja.dump
+   ```
+
+3. Pobierz nową wersję i uruchom ją. Baza dostosuje się sama, a jeśli jej układ się zmienia, program najpierw zrobi własną kopię.
+
+   ```
+   docker compose pull && docker compose up -d
+   ```
+
+   W `.env` jest linia `OPENFIORINO_VERSION`? Najpierw wpisz tam nowy numer albo usuń tę linię, żeby zawsze brać najnowszą wersję.
+
+4. Sprawdź, czy przy `app` jest `healthy` i czy numer jest nowy. Zaloguj się i porównaj konta i kwoty.
+
+   ```
+   docker compose ps && docker compose exec app openfiorino version
+   ```
+
+Instalacja, która pobierała ceny z Yahoo Finance, zanim można było wybrać źródło, robi to dalej. Inne ustawisz w [konfiguracji](https://open-fiorino.github.io/poradniki/pierwsza-konfiguracja.md).
+
+### Wróć do poprzedniej wersji
+
+Starsza wersja nie uruchomi się na nowszej bazie, dlatego razem z nią wraca kopia. **Dane dopisane po aktualizacji przepadną.**
+
+1. W pliku `.env` wpisz numer zapisany przed aktualizacją. Jeśli tej linii nie ma, dopisz ją.
+
+   ```
+   OPENFIORINO_VERSION=POPRZEDNI_NUMER
+   ```
+
+2. Zatrzymaj program i pobierz tę wersję.
+
+   ```
+   docker compose stop app && docker compose pull app
+   ```
+
+3. Wczytaj kopię sprzed aktualizacji.
+
+   ```
+   docker compose run --rm -T app openfiorino restore --yes < ../kopie/przed-aktualizacja.dump
+   ```
+
+4. Uruchom i sprawdź wersję.
+
+   ```
+   docker compose up -d && docker compose exec app openfiorino version
+   ```
+
+Żeby znowu brać najnowszą wersję, usuń linię `OPENFIORINO_VERSION`.
+
+W `openfiorino backups` nie ma kopii „before update” z dnia aktualizacji? Aktualizacja nie zmieniła więc bazy: pomiń krok 3, a niczego nie stracisz.
+
+Nie masz tej kopii? Program zrobił własną kopię z dopiskiem „before update”. Znajdziesz ją przez `openfiorino backups` i [przywrócisz po nazwie](#przywróć-kopię).
+
+### Przejdź z kodu na gotowy obraz
+
+Dotyczy instalacji zbudowanej z kodu. Baza i kopie zostają na miejscu, bo obie drogi używają tych samych nazw. Obraz nie może być starszy niż Twój kod.
+
+1. W folderze z kodem zrób kopię bazy i zatrzymaj program. **Bez `-v`, bo to kasuje bazę.**
+
+   ```
+   mkdir -p ../kopie && docker compose exec -T app openfiorino backup > ../kopie/przed-obrazem.dump
+   ```
+
+   ```
+   docker compose down
+   ```
+
+2. Obok utwórz nowy folder i pobierz do niego plik `compose.yml`.
+
+   ```
+   mkdir ../openfiorino-obraz && cd ../openfiorino-obraz && curl -fsSLO https://github.com/the-attic-lab/open-fiorino/releases/latest/download/compose.yml
+   ```
+
+3. Skopiuj plik `.env` z folderu z kodem, bo jest w nim hasło bazy. Jeśli go tam nie ma, pomiń ten krok.
+
+   ```
+   cp ../openfiorino/.env .
+   ```
+
+4. Uruchom.
+
+   ```
+   docker compose up -d
+   ```
+
+5. Zaloguj się i sprawdź dane. Dopiero potem usuń folder z kodem.
+
+Program nie startuje, a w `docker compose logs app` jest „The database is from a newer version of the app”? Twój kod jest nowszy niż obraz. Niczego nie ruszył: zrób `docker compose down` i uruchom program znowu w folderze z kodem.
+
+### Zaktualizuj wersję zbudowaną z kodu
+
+1. Zapisz, jaką masz wersję, i zrób kopię.
+
+   ```
+   mkdir -p ../kopie && git log -1 --format=%h > ../kopie/wersja.txt
    ```
 
    ```
    docker compose exec -T app openfiorino backup > ../kopie/przed-aktualizacja.dump
    ```
 
-2. Pobierz nową wersję i uruchom ją. Baza dostosuje się sama przy starcie, a jeśli jej układ się zmienia, program najpierw zrobi własną kopię.
+2. Pobierz nowy kod, zbuduj go i uruchom.
 
    ```
    git pull && docker compose up -d --build
    ```
 
-3. Zaloguj się i sprawdź, czy konta i kwoty są takie jak przedtem.
-
-Instalacja, która pobierała ceny z Yahoo Finance, zanim można było wybrać źródło, robi to dalej. Inne ustawisz w [konfiguracji](https://open-fiorino.github.io/poradniki/pierwsza-konfiguracja.md).
-
-### Zaktualizuj gotowy obraz z numerem
-
-Dotyczy instalacji [bez kodu na serwerze](https://open-fiorino.github.io/poradniki/instalacja.md). `docker compose exec app openfiorino version` mówi, co teraz działa.
-
-1. Zrób kopię, tak jak wyżej.
-
-2. Zbuduj i wczytaj nowy obraz, a w `compose.yml` zmień jego numer. Potem uruchom program. Jeden numer to zawsze ten sam kod, więc gdy `npm run image` odmawia, nowej wersji z własnym numerem jeszcze nie ma.
+3. Żeby wrócić, zatrzymaj program, wróć do zapisanej wersji, wczytaj kopię i uruchom go znowu.
 
    ```
-   docker compose up -d
+   docker compose stop app && git checkout $(cat ../kopie/wersja.txt) && docker compose build app
    ```
-
-3. Żeby wrócić, zatrzymaj program przez `docker compose stop app`, wpisz poprzedni numer, [przywróć kopię](#przywróć-kopię) i uruchom go znowu.
-
-### Wróć, gdy aktualizacja się nie udała
-
-1. Zatrzymaj aplikację i wróć do poprzedniej wersji programu.
-
-   ```
-   docker compose stop app
-   ```
-
-   ```
-   git checkout $(cat ../kopie/wersja.txt) && docker compose build app
-   ```
-
-2. Wczytaj kopię sprzed aktualizacji. Dane dopisane po niej przepadną. Nie pomijaj tego kroku: starsza wersja nie uruchomi się na nowszej bazie.
 
    ```
    docker compose run --rm -T app openfiorino restore --yes < ../kopie/przed-aktualizacja.dump
@@ -203,7 +277,7 @@ Dotyczy instalacji [bez kodu na serwerze](https://open-fiorino.github.io/poradni
    docker compose up -d
    ```
 
-3. Gdy wyjdzie poprawiona wersja, wróć do zwykłych aktualizacji poleceniem `git switch main`, a potem zacznij aktualizację od początku.
+4. Gdy wyjdzie poprawiona wersja, wpisz `git switch main` i zacznij aktualizację od początku.
 
 ## Po czym poznać, że działa
 
@@ -222,7 +296,7 @@ Po przywróceniu kopii polecenie wypisuje „Restored” i liczbę kont, a po za
 ## Instrukcja dla agenta
 
 ```text
-Zadanie: Zrób kopię danych programu OpenFiorino, sprawdź, że da się ją wczytać, a potem go zaktualizuj.
+Zadanie: Zrób kopię danych programu OpenFiorino, sprawdź, że da się ją wczytać, a potem zaktualizuj gotowy obraz do najnowszej wersji.
 
 Pełny poradnik: https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja.md
 
@@ -231,11 +305,13 @@ Pracuj po kolei i po każdym kroku sprawdź wynik. Gdy coś się nie zgadza, zat
 Zanim zaczniesz, sprawdź:
 - Jesteś w folderze programu, tam gdzie leży `compose.yml`
 - `docker compose ps` pokazuje healthy przy app i db
-- `git status --short` nie pokazuje zmian, a obok folderu programu jest miejsce na kopię
+- Przeczytaj opisy nowych wersji w https://github.com/the-attic-lab/open-fiorino/releases. Jeśli jakiś wiersz zaczyna się od „To do:”, powiedz o nim człowiekowi, zanim pójdziesz dalej
+- `grep OPENFIORINO_VERSION .env` niczego nie pokazuje. Jeśli pokazuje numer, program trzyma się tej wersji: zapytaj, jaki numer tam wpisać
+- W `compose.yml` jest linia `image: ghcr.io/the-attic-lab/openfiorino`. Jeśli jest `build: .`, program jest zbudowany z kodu i aktualizuje go `git pull && docker compose up -d --build`
 
 Polecenia:
 mkdir -p ../kopie
-git log -1 --format=%h > ../kopie/wersja.txt
+docker compose exec -T app openfiorino version | tee ../kopie/wersja.txt
 docker compose exec -T app openfiorino backups   # kopie, które program zrobił sam
 docker compose exec -T app openfiorino backup > ../kopie/nowa.part && mv ../kopie/nowa.part ../kopie/przed-aktualizacja.dump
 ls -l ../kopie/przed-aktualizacja.dump
@@ -243,13 +319,20 @@ ls -l ../kopie/przed-aktualizacja.dump
 docker compose -p proba-kopii run --rm -T app openfiorino restore --yes < ../kopie/przed-aktualizacja.dump
 docker compose -p proba-kopii down -v
 # aktualizacja
-git pull && docker compose up -d --build
+docker compose pull
+docker compose up -d
 docker compose ps
+docker compose exec -T app openfiorino version
+# powrót, gdy coś się nie zgadza i człowiek się zgodzi:
+#   docker compose stop app, potem w .env linia OPENFIORINO_VERSION= z numerem z ../kopie/wersja.txt
+#   docker compose pull app
+#   docker compose run --rm -T app openfiorino restore --yes < ../kopie/przed-aktualizacja.dump
+#   docker compose up -d
 
 Po czym poznać, że się udało:
 - Kopia kończy się słowami „The copy is complete.”, a plik nie ma 0 bajtów
 - Próba wypisuje „Restored” i taką samą liczbę kont jak `docker compose exec -T app openfiorino accounts`
-- Po aktualizacji `docker compose ps` pokazuje healthy przy app i db
+- Po aktualizacji `docker compose ps` pokazuje healthy przy app i db, a `openfiorino version` najnowszy numer z listy wydań
 
 Zapytaj człowieka, zanim:
 - zaczniesz aktualizację, gdy próba kopii się nie udała

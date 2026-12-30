@@ -2,7 +2,7 @@
 
 > How to make a copy of your data, check it, update the app and go back when something goes wrong.
 
-Tried on version 0.1.0, 2026-12-28. Page: https://open-fiorino.github.io/en/guides/backup-and-updates
+Tried on version 0.2.0, 2026-12-30. Page: https://open-fiorino.github.io/en/guides/backup-and-updates
 
 ## In short
 
@@ -55,7 +55,7 @@ Change the number of daily copies in `.env` with `BACKUPS_KEPT`. Zero turns them
 
 ### Save what the copy does not hold
 
-1. The file `.env`, if you have one: the database password, address, port and keys. The most important is `OPENFIORINO_SECRET_KEY`. Without it, keys of Enable Banking and passwords of the mailbox and PDF files have to be given again. Keep this file apart from the copies, for example in a password manager.
+1. The files `.env` and `compose.yml`. The first holds the database password, address, port and keys. The most important is `OPENFIORINO_SECRET_KEY`. Without it, keys of Enable Banking and passwords of the mailbox and PDF files have to be given again. Keep `.env` apart from the copies, for example in a password manager.
 
 2. The files you uploaded from banks and brokers. The app keeps what it read from them, but not the files themselves.
 
@@ -145,55 +145,129 @@ Change the number of daily copies in `.env` with `BACKUPS_KEPT`. Zero turns them
    docker compose up -d
    ```
 
-### Update the app
+### Update the ready image
 
-1. Write down which version you have and make a copy. This is your way back.
+1. Check which version you have and write its number down. Then see on the [list of releases](https://github.com/the-attic-lab/open-fiorino/releases) what is new. A line with "To do:" means that the update needs a step from you.
 
    ```
-   git log -1 --format=%h > ../copies/version.txt
+   docker compose exec app openfiorino version
+   ```
+
+2. Make a copy of the database. This is your way back.
+
+   ```
+   mkdir -p ../copies && docker compose exec -T app openfiorino backup > ../copies/before-update.dump
+   ```
+
+3. Download the new version and start it. The database adapts by itself, and if its shape changes, the app first makes a copy of its own.
+
+   ```
+   docker compose pull && docker compose up -d
+   ```
+
+   Does `.env` have a line `OPENFIORINO_VERSION`? Then first put the new number there, or remove the line to follow the newest version.
+
+4. Check that `app` says `healthy` and that the number is the new one. Sign in and compare accounts and amounts.
+
+   ```
+   docker compose ps && docker compose exec app openfiorino version
+   ```
+
+An installation that fetched prices from Yahoo Finance before a source could be chosen still does so. Set another one in the [first setup](https://open-fiorino.github.io/en/guides/first-setup.md).
+
+### Go back to the earlier version
+
+An older version does not start on a newer database, so the copy comes back with it. **Data added after the update is lost.**
+
+1. In the file `.env` put the number you wrote down before the update. If the line is not there, add it.
+
+   ```
+   OPENFIORINO_VERSION=EARLIER_NUMBER
+   ```
+
+2. Stop the app and download that version.
+
+   ```
+   docker compose stop app && docker compose pull app
+   ```
+
+3. Restore the copy from before the update.
+
+   ```
+   docker compose run --rm -T app openfiorino restore --yes < ../copies/before-update.dump
+   ```
+
+4. Start it and check the version.
+
+   ```
+   docker compose up -d && docker compose exec app openfiorino version
+   ```
+
+To follow the newest version again, remove the line `OPENFIORINO_VERSION`.
+
+Did `openfiorino backups` show no copy "before update" from the day of the update? Then the update did not change the database: skip step 3 and you lose nothing.
+
+Do you not have this copy? The app made a copy of its own, marked "before update". Find it with `openfiorino backups` and [restore it by name](#restore-a-copy).
+
+### Change from the code to the ready image
+
+This is for an installation built from the code. The database and the copies stay in place, as both ways use the same names. The image must not be older than your code.
+
+1. In the folder with the code make a copy of the database and stop the app. **Without `-v`, as that deletes the database.**
+
+   ```
+   mkdir -p ../copies && docker compose exec -T app openfiorino backup > ../copies/before-image.dump
+   ```
+
+   ```
+   docker compose down
+   ```
+
+2. Beside it make a new folder and download the file `compose.yml` into it.
+
+   ```
+   mkdir ../openfiorino-image && cd ../openfiorino-image && curl -fsSLO https://github.com/the-attic-lab/open-fiorino/releases/latest/download/compose.yml
+   ```
+
+3. Copy the file `.env` from the folder with the code, as the database password is there. If there is none, skip this step.
+
+   ```
+   cp ../openfiorino/.env .
+   ```
+
+4. Start it.
+
+   ```
+   docker compose up -d
+   ```
+
+5. Sign in and check the data. Only then delete the folder with the code.
+
+Does the app not start, and `docker compose logs app` says "The database is from a newer version of the app"? Your code is newer than the image. Nothing was touched: run `docker compose down` and start the app again in the folder with the code.
+
+### Update an app built from the code
+
+1. Write down which version you have and make a copy.
+
+   ```
+   mkdir -p ../copies && git log -1 --format=%h > ../copies/version.txt
    ```
 
    ```
    docker compose exec -T app openfiorino backup > ../copies/before-update.dump
    ```
 
-2. Download the new version and start it. The database adapts by itself at the start, and if its shape changes, the app first makes a copy of its own.
+2. Download the new code, build it and start it.
 
    ```
    git pull && docker compose up -d --build
    ```
 
-3. Sign in and check that accounts and amounts are as before.
-
-An installation that fetched prices from Yahoo Finance before a source could be chosen still does so. Set another one in the [first setup](https://open-fiorino.github.io/en/guides/first-setup.md).
-
-### Update an image with a number
-
-This is for an installation [without the code on the server](https://open-fiorino.github.io/en/guides/installation.md). `docker compose exec app openfiorino version` says what runs now.
-
-1. Make a copy as above.
-
-2. Build and load the new image and change its number in `compose.yml`. Then start the app. One number always means the same code, so when `npm run image` refuses, there is no new version with its own number yet.
+3. To go back, stop the app, return to the version you wrote down, restore the copy and start it again.
 
    ```
-   docker compose up -d
+   docker compose stop app && git checkout $(cat ../copies/version.txt) && docker compose build app
    ```
-
-3. To go back, stop the app with `docker compose stop app`, put the earlier number in, [restore the copy](#restore-a-copy) and start it again.
-
-### Go back when an update failed
-
-1. Stop the app and return to the earlier version.
-
-   ```
-   docker compose stop app
-   ```
-
-   ```
-   git checkout $(cat ../copies/version.txt) && docker compose build app
-   ```
-
-2. Restore the copy from before the update. Data added after it is lost. Do not skip this step: an older version does not start on a newer database.
 
    ```
    docker compose run --rm -T app openfiorino restore --yes < ../copies/before-update.dump
@@ -203,7 +277,7 @@ This is for an installation [without the code on the server](https://open-fiorin
    docker compose up -d
    ```
 
-3. When a corrected version is out, return to normal updates with `git switch main`, then start the update from the beginning.
+4. When a corrected version is out, run `git switch main` and start the update from the beginning.
 
 ## How to know it works
 
@@ -222,7 +296,7 @@ After a restore the command prints "Restored" and the number of accounts, and af
 ## Instructions for an agent
 
 ```text
-Task: Make a copy of the data of OpenFiorino, check that it can be read, then update the app.
+Task: Make a copy of the data of OpenFiorino, check that it can be read, then update the ready image to the newest version.
 
 The whole guide: https://open-fiorino.github.io/en/guides/backup-and-updates.md
 
@@ -231,11 +305,13 @@ Work in order and check the result of every step. When something does not agree,
 Check before you start:
 - You are in the folder of the app, where `compose.yml` is
 - `docker compose ps` shows healthy beside app and db
-- `git status --short` shows no changes, and there is room for a copy beside the folder of the app
+- You read the new versions at https://github.com/the-attic-lab/open-fiorino/releases. If a line there begins with "To do:", tell the person before you go on
+- `grep OPENFIORINO_VERSION .env` shows nothing. If it shows a number, the app stays at that version: ask which one to put there
+- `compose.yml` has the line `image: ghcr.io/the-attic-lab/openfiorino`. If it has `build: .`, the app is built from the code and is updated with `git pull && docker compose up -d --build`
 
 Commands:
 mkdir -p ../copies
-git log -1 --format=%h > ../copies/version.txt
+docker compose exec -T app openfiorino version | tee ../copies/version.txt
 docker compose exec -T app openfiorino backups   # copies the app made by itself
 docker compose exec -T app openfiorino backup > ../copies/new.part && mv ../copies/new.part ../copies/before-update.dump
 ls -l ../copies/before-update.dump
@@ -243,13 +319,20 @@ ls -l ../copies/before-update.dump
 docker compose -p copy-trial run --rm -T app openfiorino restore --yes < ../copies/before-update.dump
 docker compose -p copy-trial down -v
 # the update
-git pull && docker compose up -d --build
+docker compose pull
+docker compose up -d
 docker compose ps
+docker compose exec -T app openfiorino version
+# going back when something does not agree and the person says yes:
+#   docker compose stop app, then in .env the line OPENFIORINO_VERSION= with the number from ../copies/version.txt
+#   docker compose pull app
+#   docker compose run --rm -T app openfiorino restore --yes < ../copies/before-update.dump
+#   docker compose up -d
 
 How to know it worked:
 - The copy ends with "The copy is complete." and the file does not have 0 bytes
 - The trial prints "Restored" and the same number of accounts as `docker compose exec -T app openfiorino accounts`
-- After the update `docker compose ps` shows healthy beside app and db
+- After the update `docker compose ps` shows healthy beside app and db, and `openfiorino version` the newest number from the list of releases
 
 Ask the person before:
 - you start the update when the trial of the copy failed

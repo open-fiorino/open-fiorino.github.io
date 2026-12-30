@@ -5,7 +5,7 @@
 - **What it is:** An app for household finances: an envelope budget, investments day by day, and loans.
 - **Who it is for:** Households in Poland. The app is in Polish and English and knows Polish banks and brokers, the retirement accounts IKE, IKZE and PPK, Polish treasury bonds and the PIT-38 tax return on capital gains.
 - **Where it runs:** On your own computer or NAS server, in a browser. There is no cloud version and no app in the stores.
-- **Requirements:** Docker with Docker Compose 2, about 100 MB of memory in everyday use and about 2 GB while building. Tried on Linux x86-64.
+- **Requirements:** Docker with Docker Compose 2, about 100 MB of memory and about 1.5 GB of disk. The ready image is for x86-64 and ARM64, tried on Linux x86-64. Building from the code needs 2 GB of memory.
 - **Data:** In a PostgreSQL database on the same device, with a daily copy beside it. No telemetry and no bank passwords.
 - **What leaves the server:** Requests for exchange rates and public indexes, and after a price source is chosen also symbols, ISIN numbers, names of companies and ranges of dates. No amounts ever go there. Once a bank is connected, transactions and balances pass through Enable Banking. The bank connection, the mailbox and requests to the Polish register of flat prices are off by default. Your own AI agent passes what it reads to its provider.
 - **Share prices:** The setting PRICE_SOURCE: off (the default of a new installation, prices typed in by hand), eodhd (your own key) or yahoo (the terms of Yahoo do not allow automatic fetching). Exchange rates of the National Bank of Poland always work.
@@ -15,6 +15,7 @@
 - **AI agent:** It has an MCP server at /api/mcp. A key is created in App settings → Your account → AI agent (MCP), read only or read and write.
 - **Signing in:** A password with optional two-step sign-in, passkeys and one OpenID Connect provider. They are chosen with the setting SIGN_IN_METHODS; by default only the password. An account is recovered with a one-time link from the server, without e-mail.
 - **Licence:** The app is free and its code is open under the AGPL-3.0-only licence. You may use the app, change it and share it. Whoever passes it on to others, or lets them use a changed version, also over a network, has to give them the code under the same licence. https://www.gnu.org/licenses/agpl-3.0.html
+- **Docker image:** ghcr.io/the-attic-lab/openfiorino, with the tag latest or a chosen version, for example 0.2.0. No account is needed to download it. The setting OPENFIORINO_VERSION in the file .env keeps the app at one version.
 - **Where to download it:** https://github.com/the-attic-lab/open-fiorino
 
 ## Questions
@@ -29,7 +30,7 @@ No. We recommend connecting a bank through Enable Banking: you sign in on the pa
 
 ### What do I need to run it?
 
-A computer or a NAS server with Docker. Everyday use takes about 100 MB of memory; building it during installation and updates takes about 2 GB.
+A computer or a NAS server with Docker. The app and its database take about 100 MB of memory and about 1.5 GB of disk.
 
 ### Can I open it away from home?
 
@@ -41,13 +42,13 @@ No. It shows data and gives no advice. It is not connected with any bank or brok
 
 ## What you need to run OpenFiorino
 
-> A computer or a NAS server with Docker, about 2 GB of memory while it installs and about 100 MB in everyday use.
+> A computer or a NAS server with Docker and about 100 MB of memory. The ready image builds nothing.
 
-Tried on version 0.1.0, 2026-12-28. Page: https://open-fiorino.github.io/en/guides/requirements
+Tried on version 0.2.0, 2026-12-30. Page: https://open-fiorino.github.io/en/guides/requirements
 
 ### In short
 
-A computer or a NAS server with Docker is enough. Everyday use takes about 100 MB of memory. It needs the most, about 2 GB, for a moment during installation and updates, because the app is built on your machine.
+A computer or a NAS server with Docker is enough. The app and its database take about 100 MB of memory and about 1.5 GB of disk. You need more only when you build it from the code.
 
 ### What you need
 
@@ -59,14 +60,17 @@ A computer or a NAS server with Docker is enough. Everyday use takes about 100 M
 
 #### How much of what
 
-| What      | Everyday use                                                  | Installing and updating           |
-| --------- | ------------------------------------------------------------- | --------------------------------- |
-| Memory    | about 70 MB for the app and 20-40 MB for the database         | about 2 GB. It fails with 1 GB    |
-| Disk      | images: 376 MB for the app and 433 MB for the database        | more for a moment                 |
-| Internet  | exchange rates and indexes; share prices if you pick a source | yes, to download parts of the app |
-| Processor | any, tried on Linux with x86-64                               | the same                          |
+| What            | Ready image                                                                                                       |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Everyday memory | about 60 MB for the app and 20-50 MB for the database                                                             |
+| Download        | about 210 MB: 85 MB for the app, 125 MB for the database                                                          |
+| Disk            | about 840 MB: 390 MB for the app, 450 MB for the database, plus your data. An update needs room for both versions |
+| Internet        | to download it, then exchange rates, and share prices if you pick a source                                        |
+| Processor       | x86-64 or ARM64                                                                                                   |
 
-Uploading a very large file takes up to 512 MB more for a few seconds. We have not tried macOS, Windows or ARM processors yet.
+Building from the code needs 2 GB of free memory and about 3 GB of disk. Uploading a very large file takes up to 512 MB more memory for a few seconds.
+
+> We tried this on Linux with an x86-64 processor. Not yet on ARM64, macOS or Windows.
 
 #### What using it looks like
 
@@ -84,7 +88,7 @@ The command `docker compose version` prints version 2 or newer, and the disk and
 
 ### When something goes wrong
 
-- **The NAS server has only 1 GB of memory** That is enough for everyday use, but building will stop half way. Build the image on another computer with the same kind of processor and move it, as in the [installation guide](https://open-fiorino.github.io/en/guides/installation.md).
+- **The NAS server has only 1 GB of memory** That is enough for the ready image. Building from the code would stop half way, so choose [installing from the image](https://open-fiorino.github.io/en/guides/installation.md).
 - **You do not know whether your NAS supports Docker** Look in its app store for a package called Docker or Container Manager. The app does not run without it.
 
 ### Instructions for an agent
@@ -107,8 +111,8 @@ df -h .
 
 How to know it worked:
 - Docker Compose is version 2 or newer
-- Docker has at least 2 GB of memory for building the app
-- The disk has a few GB free
+- The architecture is x86_64 or aarch64, as the ready image is for these
+- The disk has at least 2 GB free
 
 Ask the person before:
 - you install or update Docker
@@ -122,48 +126,74 @@ Limits:
 
 > Installing with Docker on a computer or a NAS server, from an empty folder to the first account.
 
-Tried on version 0.1.0, 2026-12-28. Page: https://open-fiorino.github.io/en/guides/installation
+Tried on version 0.2.0, 2026-12-30. Page: https://open-fiorino.github.io/en/guides/installation
 
 ### In short
 
-Download the app, set your own database password and start everything with `docker compose up -d`. Then open `http://localhost:4400` and create the first account.
+Download one small file, set a database password and start everything with `docker compose up -d`. Docker downloads the ready app by itself. Then open `http://localhost:4400` and create the first account.
 
 ### What you need
 
-- Docker with Docker Compose and 2 GB of free memory while it builds. Details are in the [requirements](https://open-fiorino.github.io/en/guides/requirements.md)
-- Git and a terminal. On Windows, a WSL terminal
+- Docker with Docker Compose 2. Details are in the [requirements](https://open-fiorino.github.io/en/guides/requirements.md)
+- A terminal. On Windows, a WSL terminal
 
 ### Step by step
 
-#### Download and start
+#### Install from the ready image
 
-1. Download the app and go into its folder. Run all the next commands there.
-
-   ```
-   git clone https://github.com/the-attic-lab/open-fiorino openfiorino && cd openfiorino
-   ```
-
-2. Set your own database password. Do it before the first start, as the database remembers the one it was made with.
+1. Make a folder for the app and go into it. Run all the next commands there.
 
    ```
-   grep -v '^POSTGRES_PASSWORD=' .env.example > .env && echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> .env
+   mkdir openfiorino && cd openfiorino
    ```
 
-3. Start it. The first time the app is built, which may take a few minutes.
+2. Download the file `compose.yml` of the newest version. It tells Docker what to download and how to run it.
+
+   ```
+   curl -fsSLO https://github.com/the-attic-lab/open-fiorino/releases/latest/download/compose.yml
+   ```
+
+3. Make the file `.env` with your own database password. Do it once, before the first start, as the database remembers the one it was made with.
+
+   ```
+   echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
+   ```
+
+4. Start it. The first time Docker downloads the app and the database, about 210 MB together.
 
    ```
    docker compose up -d
    ```
 
-4. Open `http://localhost:4400` on the same computer and click **Create account**. The password must have at least 12 characters.
+5. Check that it works. After a moment `app` and `db` say `healthy`.
 
-5. Go on to the [first setup](https://open-fiorino.github.io/en/guides/first-setup.md).
+   ```
+   docker compose ps
+   ```
+
+6. Open `http://localhost:4400` on the same computer and click **Create account**. The password must have at least 12 characters.
+
+7. Go on to the [first setup](https://open-fiorino.github.io/en/guides/first-setup.md). When a new version is out, follow the [update step by step](https://open-fiorino.github.io/en/guides/backup-and-updates.md).
+
+The app does not update by itself. To stay at one version also when you update, add a line with its number to `.env`, for example `OPENFIORINO_VERSION=0.2.0`.
+
+#### A NAS without a terminal
+
+1. In the Docker app of the NAS, for example Container Manager or Portainer, make a project called `openfiorino`.
+
+2. Paste the contents of the file [compose.yml](https://github.com/the-attic-lab/open-fiorino/releases/latest/download/compose.yml) into it.
+
+3. Add the variable `POSTGRES_PASSWORD` with a long password of letters and digits. Add the two from the next section too, as you will open the app from other devices. If there is no place for variables, write them into a file `.env` beside `compose.yml`.
+
+4. Start the project and open the address of the NAS with `:4400` at the end.
+
+> We have not tried this way on a NAS yet. The settings are the same as in the terminal.
 
 #### Open it in the home network
 
 By default the app answers only on the computer it runs on.
 
-1. Change two lines in the file `.env`. In the second one put the address of your server.
+1. Add two lines to the file `.env`. In the second one put the address of your server.
 
    ```
    OPENFIORINO_BIND=0.0.0.0
@@ -178,66 +208,29 @@ By default the app answers only on the computer it runs on.
 
 > **This connection is not encrypted.** Do this only in a home network you trust, and do not forward this port on the router. For a phone and for access from outside, [Tailscale](https://open-fiorino.github.io/en/guides/access-from-a-phone.md) is better, and then you can skip this change.
 
-#### When the NAS has too little memory
+#### The other way: build from the code
 
-Build an image with a version number on a stronger computer and move it. The NAS server then needs neither the code nor 2 GB of memory. There is no ready image to download yet.
+You need git, 2 GB of free memory and about 3 GB of disk. Choose it when you want to change something in the code.
 
-1. On a computer with the same kind of processor and with Node 24, download the app and build the image. The command prints its name with the number.
-
-   ```
-   npm run image && docker save openfiorino:0.1.0 -o openfiorino.tar
-   ```
-
-2. Move `openfiorino.tar` to an empty folder on the NAS server and load it.
+1. Download the code and go into its folder.
 
    ```
-   docker load -i openfiorino.tar
+   git clone https://github.com/the-attic-lab/open-fiorino openfiorino && cd openfiorino
    ```
 
-3. In that folder save the file `compose.yml`.
+2. Set your own database password.
 
    ```
-   name: openfiorino
-   services:
-     app:
-       image: openfiorino:0.1.0
-       restart: unless-stopped
-       depends_on:
-         db:
-           condition: service_healthy
-       env_file: .env
-       environment:
-         DATABASE_URL: postgres://openfiorino:${POSTGRES_PASSWORD}@db:5432/openfiorino
-       ports: ['127.0.0.1:4400:4400']
-       read_only: true
-       cap_drop: [ALL]
-       security_opt: ['no-new-privileges:true']
-       mem_limit: 800m
-       volumes: ['backups:/backups']
-     db:
-       image: postgres:18-alpine
-       restart: unless-stopped
-       environment:
-         POSTGRES_USER: openfiorino
-         POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-         POSTGRES_DB: openfiorino
-       volumes: ['db:/var/lib/postgresql']
-       healthcheck:
-         test: ['CMD', 'pg_isready', '-U', 'openfiorino', '-h', '127.0.0.1']
-         interval: 5s
-         retries: 30
-   volumes:
-     db:
-     backups:
+   echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
    ```
 
-4. Beside it make the file `.env` and start the app.
+3. Start it. The app is built on your computer, which may take a few minutes.
 
    ```
-   echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env && docker compose up -d
+   docker compose up -d
    ```
 
-Here the port and access from the home network are changed in the line `ports`, not with `OPENFIORINO_PORT` and `OPENFIORINO_BIND`.
+You can [change to the ready image later](https://open-fiorino.github.io/en/guides/backup-and-updates.md), with the same data.
 
 #### Stop or remove it
 
@@ -257,7 +250,9 @@ The last one also deletes the copies the app makes by itself. First save a [copy
 ### When something goes wrong
 
 - **"port is already allocated"** Port 4400 is taken. Put another one in the file `.env`, for example `OPENFIORINO_PORT=4480`, and run `docker compose up -d` again.
-- **Building ends with the word "Killed"** There was not enough memory. Free about 2 GB, or build the app on another computer, as in "When the NAS has too little memory".
+- **"not found" or "manifest unknown" while downloading** There is no version with this number. Compare `OPENFIORINO_VERSION` in the file `.env` with the [list of releases](https://github.com/the-attic-lab/open-fiorino/releases).
+- **"no matching manifest"** The computer has another processor than x86-64 or ARM64. There is no ready image for it.
+- **Building from the code ends with the word "Killed"** There was not enough memory. Free about 2 GB, or use the ready image, which builds nothing.
 - **"password authentication failed for user" in `docker compose logs app`** The database password changed after the first start, and the database remembers the old one. Put the earlier `POSTGRES_PASSWORD` back in `.env`.
 - **"permission denied" on Docker commands** Your system account has no access to Docker. Use `sudo` or add the account to the `docker` group.
 - **"Creating new accounts is turned off on this server."** This is how it should be. The first account closes sign-up; invite the next people with a link on the Household screen.
@@ -265,7 +260,7 @@ The last one also deletes the copies the app makes by itself. First save a [copy
 ### Instructions for an agent
 
 ```text
-Task: Install OpenFiorino in a new folder and get it to a working sign-in page.
+Task: Install OpenFiorino from the ready image in a new folder and get it to a working sign-in page.
 
 The whole guide: https://open-fiorino.github.io/en/guides/installation.md
 
@@ -273,14 +268,13 @@ Work in order and check the result of every step. When something does not agree,
 
 Check before you start:
 - `docker compose version` works and shows version 2 or newer
-- Docker has at least 2 GB of free memory for building
+- `docker volume ls | grep openfiorino` shows nothing. If it does, the app is already here: update it, as a new password would not fit its database
 - Port 4400 is free and the folder `openfiorino` does not exist yet
 
 Commands:
-git clone https://github.com/the-attic-lab/open-fiorino openfiorino
-cd openfiorino
-grep -v '^POSTGRES_PASSWORD=' .env.example > .env
-echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> .env
+mkdir openfiorino && cd openfiorino
+curl -fsSLO https://github.com/the-attic-lab/open-fiorino/releases/latest/download/compose.yml
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
 chmod 600 .env
 docker compose up -d
 docker compose ps
@@ -291,6 +285,7 @@ How to know it worked:
 - `docker compose ps` shows healthy beside app and db
 
 Ask the person before:
+- you build the app from the code instead of using the ready image
 - you use another port than 4400 or another folder
 - you open the app to the home network (`OPENFIORINO_BIND=0.0.0.0`)
 - you use `sudo` or change permissions of Docker
@@ -325,7 +320,7 @@ Name the household, choose pillars and upload one file from a bank or a broker. 
 
 2. Pick your bank or broker and upload the file. You see a preview, and the data goes into the app only when you click **Save**.
 
-3. No file at hand? Upload the example `integrations/xtb/examples/cash.xlsx` from the folder of the app. You can undo it in Import.
+3. No file at hand? Download [an example with made-up operations](https://github.com/the-attic-lab/open-fiorino/raw/main/integrations/xtb/examples/cash.xlsx) and upload it. You can undo it in Import.
 
 The app speaks the language of the browser, Polish or English. You can choose another in **App settings → Your account → Name and household**.
 
@@ -338,6 +333,8 @@ The app speaks the language of the browser, Polish or English. You can choose an
 3. Save the 10 backup codes somewhere other than the phone. The app shows them only once.
 
 Do you have an address with HTTPS? Then you can use a [passkey](https://open-fiorino.github.io/en/guides/signing-in.md) instead of a password.
+
+Showing the screen to somebody? The eye on the band at the top (**Hide amounts**) covers every amount. Percentages and dates stay.
 
 #### Connect a bank (recommended)
 
@@ -355,7 +352,7 @@ Transactions and balances then come by themselves, once a day. The app can only 
 
 3. In **Import** choose **Connect a bank** and copy the return address.
 
-4. Create an account at [Enable Banking](https://enablebanking.com/cp/applications) and add a "Production" application. Generate the key in the browser and paste the copied address as the return address. The browser downloads a `.pem` file.
+4. Check the terms and any cost, then create an account at [Enable Banking](https://enablebanking.com/cp/applications) and add a "Production" application. Generate the key in the browser and paste the copied address as the return address. The browser downloads a `.pem` file.
 
 5. At that application choose "Activate by linking accounts" and link your accounts. The app will see only these.
 
@@ -423,11 +420,12 @@ For each of your accounts you choose whether others see it in full, only its bal
 
 #### Settings of the server
 
-They are in the file `.env`. After a change run `docker compose up -d`.
+They are in the file `.env`. Add only the ones you want to change, then run `docker compose up -d`.
 
 | Setting                  | What it is for                                                                                                                                                 |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `OPENFIORINO_PORT`       | a port other than 4400                                                                                                                                         |
+| `OPENFIORINO_VERSION`    | stay at this version of the ready image, for example `0.2.0`. Without it an [update](https://open-fiorino.github.io/en/guides/backup-and-updates.md) takes the newest                       |
 | `PUBLIC_URL`             | the address you open the app at. Password links begin with it                                                                                                  |
 | `TRUST_PROXY`            | `1` when the app is behind Tailscale or another proxy                                                                                                          |
 | `SIGNUP`                 | `first`: only the first account, `closed`: nobody. Invitations to a household always work                                                                      |
@@ -954,7 +952,7 @@ Limits:
 
 > How to make a copy of your data, check it, update the app and go back when something goes wrong.
 
-Tried on version 0.1.0, 2026-12-28. Page: https://open-fiorino.github.io/en/guides/backup-and-updates
+Tried on version 0.2.0, 2026-12-30. Page: https://open-fiorino.github.io/en/guides/backup-and-updates
 
 ### In short
 
@@ -1007,7 +1005,7 @@ Change the number of daily copies in `.env` with `BACKUPS_KEPT`. Zero turns them
 
 #### Save what the copy does not hold
 
-1. The file `.env`, if you have one: the database password, address, port and keys. The most important is `OPENFIORINO_SECRET_KEY`. Without it, keys of Enable Banking and passwords of the mailbox and PDF files have to be given again. Keep this file apart from the copies, for example in a password manager.
+1. The files `.env` and `compose.yml`. The first holds the database password, address, port and keys. The most important is `OPENFIORINO_SECRET_KEY`. Without it, keys of Enable Banking and passwords of the mailbox and PDF files have to be given again. Keep `.env` apart from the copies, for example in a password manager.
 
 2. The files you uploaded from banks and brokers. The app keeps what it read from them, but not the files themselves.
 
@@ -1097,55 +1095,129 @@ Change the number of daily copies in `.env` with `BACKUPS_KEPT`. Zero turns them
    docker compose up -d
    ```
 
-#### Update the app
+#### Update the ready image
 
-1. Write down which version you have and make a copy. This is your way back.
+1. Check which version you have and write its number down. Then see on the [list of releases](https://github.com/the-attic-lab/open-fiorino/releases) what is new. A line with "To do:" means that the update needs a step from you.
 
    ```
-   git log -1 --format=%h > ../copies/version.txt
+   docker compose exec app openfiorino version
+   ```
+
+2. Make a copy of the database. This is your way back.
+
+   ```
+   mkdir -p ../copies && docker compose exec -T app openfiorino backup > ../copies/before-update.dump
+   ```
+
+3. Download the new version and start it. The database adapts by itself, and if its shape changes, the app first makes a copy of its own.
+
+   ```
+   docker compose pull && docker compose up -d
+   ```
+
+   Does `.env` have a line `OPENFIORINO_VERSION`? Then first put the new number there, or remove the line to follow the newest version.
+
+4. Check that `app` says `healthy` and that the number is the new one. Sign in and compare accounts and amounts.
+
+   ```
+   docker compose ps && docker compose exec app openfiorino version
+   ```
+
+An installation that fetched prices from Yahoo Finance before a source could be chosen still does so. Set another one in the [first setup](https://open-fiorino.github.io/en/guides/first-setup.md).
+
+#### Go back to the earlier version
+
+An older version does not start on a newer database, so the copy comes back with it. **Data added after the update is lost.**
+
+1. In the file `.env` put the number you wrote down before the update. If the line is not there, add it.
+
+   ```
+   OPENFIORINO_VERSION=EARLIER_NUMBER
+   ```
+
+2. Stop the app and download that version.
+
+   ```
+   docker compose stop app && docker compose pull app
+   ```
+
+3. Restore the copy from before the update.
+
+   ```
+   docker compose run --rm -T app openfiorino restore --yes < ../copies/before-update.dump
+   ```
+
+4. Start it and check the version.
+
+   ```
+   docker compose up -d && docker compose exec app openfiorino version
+   ```
+
+To follow the newest version again, remove the line `OPENFIORINO_VERSION`.
+
+Did `openfiorino backups` show no copy "before update" from the day of the update? Then the update did not change the database: skip step 3 and you lose nothing.
+
+Do you not have this copy? The app made a copy of its own, marked "before update". Find it with `openfiorino backups` and [restore it by name](#restore-a-copy).
+
+#### Change from the code to the ready image
+
+This is for an installation built from the code. The database and the copies stay in place, as both ways use the same names. The image must not be older than your code.
+
+1. In the folder with the code make a copy of the database and stop the app. **Without `-v`, as that deletes the database.**
+
+   ```
+   mkdir -p ../copies && docker compose exec -T app openfiorino backup > ../copies/before-image.dump
+   ```
+
+   ```
+   docker compose down
+   ```
+
+2. Beside it make a new folder and download the file `compose.yml` into it.
+
+   ```
+   mkdir ../openfiorino-image && cd ../openfiorino-image && curl -fsSLO https://github.com/the-attic-lab/open-fiorino/releases/latest/download/compose.yml
+   ```
+
+3. Copy the file `.env` from the folder with the code, as the database password is there. If there is none, skip this step.
+
+   ```
+   cp ../openfiorino/.env .
+   ```
+
+4. Start it.
+
+   ```
+   docker compose up -d
+   ```
+
+5. Sign in and check the data. Only then delete the folder with the code.
+
+Does the app not start, and `docker compose logs app` says "The database is from a newer version of the app"? Your code is newer than the image. Nothing was touched: run `docker compose down` and start the app again in the folder with the code.
+
+#### Update an app built from the code
+
+1. Write down which version you have and make a copy.
+
+   ```
+   mkdir -p ../copies && git log -1 --format=%h > ../copies/version.txt
    ```
 
    ```
    docker compose exec -T app openfiorino backup > ../copies/before-update.dump
    ```
 
-2. Download the new version and start it. The database adapts by itself at the start, and if its shape changes, the app first makes a copy of its own.
+2. Download the new code, build it and start it.
 
    ```
    git pull && docker compose up -d --build
    ```
 
-3. Sign in and check that accounts and amounts are as before.
-
-An installation that fetched prices from Yahoo Finance before a source could be chosen still does so. Set another one in the [first setup](https://open-fiorino.github.io/en/guides/first-setup.md).
-
-#### Update an image with a number
-
-This is for an installation [without the code on the server](https://open-fiorino.github.io/en/guides/installation.md). `docker compose exec app openfiorino version` says what runs now.
-
-1. Make a copy as above.
-
-2. Build and load the new image and change its number in `compose.yml`. Then start the app. One number always means the same code, so when `npm run image` refuses, there is no new version with its own number yet.
+3. To go back, stop the app, return to the version you wrote down, restore the copy and start it again.
 
    ```
-   docker compose up -d
+   docker compose stop app && git checkout $(cat ../copies/version.txt) && docker compose build app
    ```
-
-3. To go back, stop the app with `docker compose stop app`, put the earlier number in, [restore the copy](#restore-a-copy) and start it again.
-
-#### Go back when an update failed
-
-1. Stop the app and return to the earlier version.
-
-   ```
-   docker compose stop app
-   ```
-
-   ```
-   git checkout $(cat ../copies/version.txt) && docker compose build app
-   ```
-
-2. Restore the copy from before the update. Data added after it is lost. Do not skip this step: an older version does not start on a newer database.
 
    ```
    docker compose run --rm -T app openfiorino restore --yes < ../copies/before-update.dump
@@ -1155,7 +1227,7 @@ This is for an installation [without the code on the server](https://open-fiorin
    docker compose up -d
    ```
 
-3. When a corrected version is out, return to normal updates with `git switch main`, then start the update from the beginning.
+4. When a corrected version is out, run `git switch main` and start the update from the beginning.
 
 ### How to know it works
 
@@ -1174,7 +1246,7 @@ After a restore the command prints "Restored" and the number of accounts, and af
 ### Instructions for an agent
 
 ```text
-Task: Make a copy of the data of OpenFiorino, check that it can be read, then update the app.
+Task: Make a copy of the data of OpenFiorino, check that it can be read, then update the ready image to the newest version.
 
 The whole guide: https://open-fiorino.github.io/en/guides/backup-and-updates.md
 
@@ -1183,11 +1255,13 @@ Work in order and check the result of every step. When something does not agree,
 Check before you start:
 - You are in the folder of the app, where `compose.yml` is
 - `docker compose ps` shows healthy beside app and db
-- `git status --short` shows no changes, and there is room for a copy beside the folder of the app
+- You read the new versions at https://github.com/the-attic-lab/open-fiorino/releases. If a line there begins with "To do:", tell the person before you go on
+- `grep OPENFIORINO_VERSION .env` shows nothing. If it shows a number, the app stays at that version: ask which one to put there
+- `compose.yml` has the line `image: ghcr.io/the-attic-lab/openfiorino`. If it has `build: .`, the app is built from the code and is updated with `git pull && docker compose up -d --build`
 
 Commands:
 mkdir -p ../copies
-git log -1 --format=%h > ../copies/version.txt
+docker compose exec -T app openfiorino version | tee ../copies/version.txt
 docker compose exec -T app openfiorino backups   # copies the app made by itself
 docker compose exec -T app openfiorino backup > ../copies/new.part && mv ../copies/new.part ../copies/before-update.dump
 ls -l ../copies/before-update.dump
@@ -1195,13 +1269,20 @@ ls -l ../copies/before-update.dump
 docker compose -p copy-trial run --rm -T app openfiorino restore --yes < ../copies/before-update.dump
 docker compose -p copy-trial down -v
 # the update
-git pull && docker compose up -d --build
+docker compose pull
+docker compose up -d
 docker compose ps
+docker compose exec -T app openfiorino version
+# going back when something does not agree and the person says yes:
+#   docker compose stop app, then in .env the line OPENFIORINO_VERSION= with the number from ../copies/version.txt
+#   docker compose pull app
+#   docker compose run --rm -T app openfiorino restore --yes < ../copies/before-update.dump
+#   docker compose up -d
 
 How to know it worked:
 - The copy ends with "The copy is complete." and the file does not have 0 bytes
 - The trial prints "Restored" and the same number of accounts as `docker compose exec -T app openfiorino accounts`
-- After the update `docker compose ps` shows healthy beside app and db
+- After the update `docker compose ps` shows healthy beside app and db, and `openfiorino version` the newest number from the list of releases
 
 Ask the person before:
 - you start the update when the trial of the copy failed

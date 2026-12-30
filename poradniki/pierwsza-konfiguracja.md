@@ -22,7 +22,7 @@ Nazywasz dom, wybierasz filary i wgrywasz jeden plik z banku albo od maklera. Za
 
 2. Wskaż bank albo maklera i wgraj plik. Zobaczysz podgląd, a dopiero po kliknięciu **Zapisz** dane trafią do programu.
 
-3. Nie masz pliku pod ręką? Wgraj przykład `integrations/xtb/examples/cash.xlsx` z folderu programu. Cofniesz go w Imporcie.
+3. Nie masz pliku pod ręką? Pobierz [przykład ze zmyślonymi transakcjami](https://github.com/the-attic-lab/open-fiorino/raw/main/integrations/xtb/examples/cash.xlsx) i wgraj go. Cofniesz go w Imporcie.
 
 Program mówi językiem przeglądarki, po polsku albo po angielsku. Inny wybierzesz w **Ustawienia aplikacji → Twoje konto → Imię i dom**.
 
@@ -35,6 +35,8 @@ Program mówi językiem przeglądarki, po polsku albo po angielsku. Inny wybierz
 3. Zapisz 10 kodów zapasowych poza telefonem. Program pokazuje je tylko raz.
 
 Masz adres z HTTPS? Wtedy zamiast hasła możesz używać [klucza dostępu](https://open-fiorino.github.io/poradniki/logowanie.md).
+
+Pokazujesz komuś ekran? Oko na pasku u góry (**Ukryj kwoty**) zasłania wszystkie kwoty. Procenty i daty zostają.
 
 ### Połącz z bankiem (zalecane)
 
@@ -52,7 +54,7 @@ Transakcje i salda pobierają się wtedy same, raz dziennie. Program może je ty
 
 3. W **Imporcie** wybierz **Połącz z bankiem** i skopiuj adres powrotu.
 
-4. Załóż konto w [Enable Banking](https://enablebanking.com/cp/applications) i dodaj aplikację „Production”. Klucz wygeneruj w przeglądarce, a jako adres powrotu wklej ten skopiowany. Przeglądarka pobierze plik `.pem`.
+4. Sprawdź warunki i ewentualne koszty, a potem załóż konto w [Enable Banking](https://enablebanking.com/cp/applications) i dodaj aplikację „Production”. Klucz wygeneruj w przeglądarce, a jako adres powrotu wklej ten skopiowany. Przeglądarka pobierze plik `.pem`.
 
 5. Przy tej aplikacji wybierz „Activate by linking accounts” i połącz swoje konta. Program zobaczy tylko te.
 
@@ -118,20 +120,21 @@ Przy każdym swoim koncie wybierasz, czy inni widzą je w całości, tylko saldo
 
 ### Ustawienia serwera
 
-Są w pliku `.env`. Po zmianie uruchom `docker compose up -d`.
+Są w pliku `.env`. Dopisz tylko te, które chcesz zmienić, a potem uruchom `docker compose up -d`.
 
-| Ustawienie               | Po co                                                                                                                                          |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `OPENFIORINO_PORT`       | inny port niż 4400                                                                                                                             |
-| `PUBLIC_URL`             | adres, pod którym otwierasz program. Od niego zaczynają się linki do hasła                                                                     |
-| `TRUST_PROXY`            | `1`, gdy program stoi za Tailscale albo innym proxy                                                                                            |
-| `SIGNUP`                 | `first`: tylko pierwsze konto, `closed`: nikt. Zaproszenia do domu działają zawsze                                                             |
-| `SIGN_IN_METHODS`        | [sposoby logowania](https://open-fiorino.github.io/poradniki/logowanie.md): `password`, `passkey`, `oidc`. Na początku samo hasło                                               |
-| `PRICE_SOURCE`           | źródło cen akcji: `off`, `yahoo` albo `eodhd`, opisane wyżej                                                                                   |
-| `OPENFIORINO_SECRET_KEY` | włącza łączenie z bankiem, import z poczty i hasła do plików PDF. Zapisz go osobno od kopii                                                    |
-| `BACKUPS_KEPT`           | ile codziennych [kopii bazy](https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja.md) zostaje, na początku 14                                                   |
-| `SALES_REGISTER`         | `on` pozwala pytać publiczny rejestr o ceny mieszkań w okolicy, gdy ktoś zgodzi się na to w formularzu domu. Dostaje tylko przybliżoną okolicę |
-| `BOND_TABLES`            | `on`, gdy masz obligacje skarbowe z odsetkami co miesiąc (ROR, DOR)                                                                            |
+| Ustawienie               | Po co                                                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OPENFIORINO_PORT`       | inny port niż 4400                                                                                                                                |
+| `OPENFIORINO_VERSION`    | zostań przy tej wersji gotowego obrazu, na przykład `0.2.0`. Bez tego [aktualizacja](https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja.md) bierze najnowszą |
+| `PUBLIC_URL`             | adres, pod którym otwierasz program. Od niego zaczynają się linki do hasła                                                                        |
+| `TRUST_PROXY`            | `1`, gdy program stoi za Tailscale albo innym proxy                                                                                               |
+| `SIGNUP`                 | `first`: tylko pierwsze konto, `closed`: nikt. Zaproszenia do domu działają zawsze                                                                |
+| `SIGN_IN_METHODS`        | [sposoby logowania](https://open-fiorino.github.io/poradniki/logowanie.md): `password`, `passkey`, `oidc`. Na początku samo hasło                                                  |
+| `PRICE_SOURCE`           | źródło cen akcji: `off`, `yahoo` albo `eodhd`, opisane wyżej                                                                                      |
+| `OPENFIORINO_SECRET_KEY` | włącza łączenie z bankiem, import z poczty i hasła do plików PDF. Zapisz go osobno od kopii                                                       |
+| `BACKUPS_KEPT`           | ile codziennych [kopii bazy](https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja.md) zostaje, na początku 14                                                      |
+| `SALES_REGISTER`         | `on` pozwala pytać publiczny rejestr o ceny mieszkań w okolicy, gdy ktoś zgodzi się na to w formularzu domu. Dostaje tylko przybliżoną okolicę    |
+| `BOND_TABLES`            | `on`, gdy masz obligacje skarbowe z odsetkami co miesiąc (ROR, DOR)                                                                               |
 
 Do źródeł cen i kursów wychodzą symbole, numery ISIN, nazwy spółek i daty, nigdy kwoty. Transakcje z połączonego banku przechodzą przez Enable Banking.
 

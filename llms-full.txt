@@ -5,7 +5,7 @@
 - **Co to jest:** Aplikacja do domowych finansów: budżet w kopertach, inwestycje dzień po dniu i kredyty.
 - **Dla kogo:** Dla domów w Polsce. Aplikacja jest po polsku i po angielsku, zna polskie banki, maklerów, IKE, IKZE, PPK, obligacje skarbowe i PIT-38.
 - **Gdzie działa:** Na własnym komputerze albo serwerze NAS, w przeglądarce. Nie ma wersji w chmurze ani aplikacji w sklepach.
-- **Wymagania:** Docker z Docker Compose 2, około 100 MB pamięci RAM na co dzień i około 2 GB przy budowaniu. Sprawdzone na Linuksie x86-64.
+- **Wymagania:** Docker z Docker Compose 2, około 100 MB pamięci RAM i około 1,5 GB dysku. Gotowy obraz jest dla x86-64 i ARM64, sprawdzony na Linuksie x86-64. Budowanie z kodu wymaga 2 GB pamięci.
 - **Dane:** W bazie PostgreSQL na tym samym urządzeniu, z codzienną kopią obok. Bez telemetrii i bez haseł do banku.
 - **Co wychodzi na zewnątrz:** Pytania o kursy walut i publiczne wskaźniki, a po wybraniu źródła cen także symbole, numery ISIN, nazwy spółek i zakresy dat. Tam nigdy nie idą kwoty. Po połączeniu banku transakcje i salda przechodzą przez Enable Banking. Łączenie z bankiem, skrzynka mailowa i pytania do rejestru cen mieszkań są domyślnie wyłączone. Własny agent AI przekazuje to, co odczyta, swojemu dostawcy.
 - **Ceny akcji:** Ustawienie PRICE_SOURCE: off (domyślnie w nowej instalacji, ceny wpisywane ręcznie), eodhd (własny klucz) albo yahoo (regulamin Yahoo nie pozwala na automatyczne pobieranie). Kursy NBP działają zawsze.
@@ -15,6 +15,7 @@
 - **Agent AI:** Ma serwer MCP pod adresem /api/mcp. Klucz tworzy się w Ustawienia aplikacji → Twoje konto → Agent AI (MCP), tylko do odczytu albo z zapisem.
 - **Logowanie:** Hasło z opcjonalnym dwuetapowym logowaniem, klucze dostępu (passkeys) i jeden dostawca OpenID Connect. Wybiera się je ustawieniem SIGN_IN_METHODS; domyślnie samo hasło. Konto odzyskuje się jednorazowym linkiem z serwera, bez maili.
 - **Licencja:** Program jest za darmo i ma otwarty kod na licencji AGPL-3.0-only. Pozwala ona używać programu, zmieniać go i rozpowszechniać. Kto przekazuje go innym albo udostępnia im zmienioną wersję, także przez sieć, musi dać im też kod na tej samej licencji. https://www.gnu.org/licenses/agpl-3.0.html
+- **Obraz Dockera:** ghcr.io/the-attic-lab/openfiorino, z oznaczeniem latest albo konkretną wersją, na przykład 0.2.0. Pobranie nie wymaga konta. Ustawienie OPENFIORINO_VERSION w pliku .env trzyma program przy jednej wersji.
 - **Skąd pobrać:** https://github.com/the-attic-lab/open-fiorino
 
 ## Pytania
@@ -29,7 +30,7 @@ Nie. Zalecamy połączenie z bankiem przez Enable Banking: logujesz się na stro
 
 ### Czego potrzebuję, żeby to uruchomić?
 
-Komputera albo serwera NAS z Dockerem. Zwykła praca zajmuje około 100 MB pamięci RAM, a budowanie przy instalacji i aktualizacji około 2 GB.
+Komputera albo serwera NAS z Dockerem. Program z bazą zajmuje około 100 MB pamięci RAM i około 1,5 GB dysku.
 
 ### Czy otworzę to z telefonu poza domem?
 
@@ -41,13 +42,13 @@ Nie. Pokazuje dane i niczego nie doradza. Nie ma związku z żadnym bankiem, mak
 
 ## Czego potrzeba, żeby uruchomić OpenFiorino
 
-> Komputer albo serwer NAS z Dockerem, około 2 GB pamięci na czas instalacji i około 100 MB na co dzień.
+> Komputer albo serwer NAS z Dockerem i około 100 MB pamięci. Gotowy obraz niczego nie buduje.
 
-Sprawdzone na wersji 0.1.0, 2026-12-28. Strona: https://open-fiorino.github.io/poradniki/wymagania
+Sprawdzone na wersji 0.2.0, 2026-12-30. Strona: https://open-fiorino.github.io/poradniki/wymagania
 
 ### W skrócie
 
-Wystarczy komputer albo serwer NAS z Dockerem. Zwykła praca zajmuje około 100 MB pamięci. Najwięcej, około 2 GB, potrzeba na chwilę przy instalacji i aktualizacji, bo program buduje się u Ciebie.
+Wystarczy komputer albo serwer NAS z Dockerem. Program z bazą zajmuje około 100 MB pamięci i około 1,5 GB dysku. Więcej potrzeba tylko wtedy, gdy budujesz go z kodu.
 
 ### Czego potrzeba
 
@@ -59,14 +60,17 @@ Wystarczy komputer albo serwer NAS z Dockerem. Zwykła praca zajmuje około 100 
 
 #### Ile czego
 
-| Co       | Na co dzień                                              | Przy instalacji i aktualizacji     |
-| -------- | -------------------------------------------------------- | ---------------------------------- |
-| Pamięć   | około 70 MB program i 20-40 MB baza                      | około 2 GB. Przy 1 GB się przerywa |
-| Dysk     | obrazy: 376 MB program i 433 MB baza                     | chwilowo więcej                    |
-| Internet | kursy walut i wskaźniki, a ceny akcji po wybraniu źródła | tak, do pobrania części programu   |
-| Procesor | dowolny, sprawdzone na Linuksie z x86-64                 | tak samo                           |
+| Co                 | Gotowy obraz                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Pamięć na co dzień | około 60 MB program i 20-50 MB baza                                                                                   |
+| Pobieranie         | około 210 MB: program 85 MB, baza 125 MB                                                                              |
+| Dysk               | około 840 MB: program 390 MB, baza 450 MB, do tego Twoje dane. Przy aktualizacji mieszczą się obok siebie dwie wersje |
+| Internet           | do pobrania, potem kursy walut i ceny akcji, jeśli wybierzesz źródło                                                  |
+| Procesor           | x86-64 albo ARM64                                                                                                     |
 
-Wgranie bardzo dużego pliku zajmuje na kilka sekund do 512 MB więcej. Na macOS, Windows i procesorach ARM jeszcze tego nie sprawdziliśmy.
+Budowanie z kodu potrzebuje 2 GB wolnej pamięci i około 3 GB dysku. Wgranie bardzo dużego pliku zajmuje na kilka sekund do 512 MB pamięci więcej.
+
+> Sprawdziliśmy to na Linuksie z procesorem x86-64. Na ARM64, macOS i Windows jeszcze nie.
 
 #### Jak się z tego korzysta
 
@@ -84,7 +88,7 @@ Polecenie `docker compose version` wypisuje wersję 2 albo nowszą, a na dysku i
 
 ### Gdy coś nie działa
 
-- **Serwer NAS ma tylko 1 GB pamięci** Do codziennej pracy wystarczy, ale budowanie się przerwie. Zbuduj obraz na innym komputerze z takim samym rodzajem procesora i przenieś go, jak w [poradniku o instalacji](https://open-fiorino.github.io/poradniki/instalacja.md).
+- **Serwer NAS ma tylko 1 GB pamięci** Wystarczy na gotowy obraz. Budowanie z kodu przerwie się, więc wybierz [instalację z obrazu](https://open-fiorino.github.io/poradniki/instalacja.md).
 - **Nie wiesz, czy NAS obsługuje Dockera** Poszukaj w jego sklepie z aplikacjami pakietu Docker albo Container Manager. Bez niego program się nie uruchomi.
 
 ### Instrukcja dla agenta
@@ -107,8 +111,8 @@ df -h .
 
 Po czym poznać, że się udało:
 - Docker Compose jest w wersji 2 albo nowszej
-- Docker ma co najmniej 2 GB pamięci na budowanie programu
-- Na dysku jest kilka GB wolnego miejsca
+- Architektura to x86_64 albo aarch64, bo dla takich jest gotowy obraz
+- Na dysku są co najmniej 2 GB wolnego miejsca
 
 Zapytaj człowieka, zanim:
 - zainstalujesz albo zaktualizujesz Dockera
@@ -122,48 +126,74 @@ Granice:
 
 > Instalacja z Dockerem na komputerze albo serwerze NAS, od pustego folderu do pierwszego konta.
 
-Sprawdzone na wersji 0.1.0, 2026-12-28. Strona: https://open-fiorino.github.io/poradniki/instalacja
+Sprawdzone na wersji 0.2.0, 2026-12-30. Strona: https://open-fiorino.github.io/poradniki/instalacja
 
 ### W skrócie
 
-Pobierasz program, ustawiasz własne hasło bazy i uruchamiasz wszystko poleceniem `docker compose up -d`. Potem otwierasz `http://localhost:4400` i zakładasz pierwsze konto.
+Pobierz jeden mały plik, ustaw hasło bazy i uruchom wszystko poleceniem `docker compose up -d`. Docker sam pobierze gotowy program. Potem otwórz `http://localhost:4400` i załóż pierwsze konto.
 
 ### Czego potrzeba
 
-- Docker z Docker Compose i 2 GB wolnej pamięci na czas budowania. Szczegóły w [wymaganiach](https://open-fiorino.github.io/poradniki/wymagania.md)
-- Git i terminal. W Windows terminal WSL
+- Docker z Docker Compose 2. Szczegóły w [wymaganiach](https://open-fiorino.github.io/poradniki/wymagania.md)
+- Terminal. W Windows terminal WSL
 
 ### Krok po kroku
 
-#### Pobierz i uruchom
+#### Zainstaluj z gotowego obrazu
 
-1. Pobierz program i wejdź do jego folderu. Wszystkie następne polecenia uruchamiasz w nim.
-
-   ```
-   git clone https://github.com/the-attic-lab/open-fiorino openfiorino && cd openfiorino
-   ```
-
-2. Ustaw własne hasło bazy. Zrób to przed pierwszym uruchomieniem, bo później baza pamięta to, z którym powstała.
+1. Utwórz folder na program i wejdź do niego. Wszystkie następne polecenia uruchamiasz w nim.
 
    ```
-   grep -v '^POSTGRES_PASSWORD=' .env.example > .env && echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> .env
+   mkdir openfiorino && cd openfiorino
    ```
 
-3. Uruchom. Za pierwszym razem program się buduje, co może potrwać kilka minut.
+2. Pobierz plik `compose.yml` najnowszej wersji. Mówi Dockerowi, co pobrać i jak to uruchomić.
+
+   ```
+   curl -fsSLO https://github.com/the-attic-lab/open-fiorino/releases/latest/download/compose.yml
+   ```
+
+3. Utwórz plik `.env` z własnym hasłem bazy. Zrób to raz, przed pierwszym uruchomieniem, bo później baza pamięta to, z którym powstała.
+
+   ```
+   echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
+   ```
+
+4. Uruchom. Za pierwszym razem Docker pobiera program i bazę, razem około 210 MB.
 
    ```
    docker compose up -d
    ```
 
-4. Otwórz `http://localhost:4400` na tym samym komputerze i kliknij **Załóż konto**. Hasło musi mieć co najmniej 12 znaków.
+5. Sprawdź, czy działa. Po chwili przy `app` i `db` pojawi się słowo `healthy`.
 
-5. Przejdź do [pierwszej konfiguracji](https://open-fiorino.github.io/poradniki/pierwsza-konfiguracja.md).
+   ```
+   docker compose ps
+   ```
+
+6. Otwórz `http://localhost:4400` na tym samym komputerze i kliknij **Załóż konto**. Hasło musi mieć co najmniej 12 znaków.
+
+7. Przejdź do [pierwszej konfiguracji](https://open-fiorino.github.io/poradniki/pierwsza-konfiguracja.md). Gdy wyjdzie nowa wersja, skorzystaj z [aktualizacji krok po kroku](https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja.md).
+
+Program nie aktualizuje się sam. Żeby zostać przy jednej wersji także podczas aktualizacji, dopisz do `.env` linię z jej numerem, na przykład `OPENFIORINO_VERSION=0.2.0`.
+
+#### NAS bez terminala
+
+1. W aplikacji NAS-a do Dockera, na przykład Container Manager albo Portainer, utwórz projekt o nazwie `openfiorino`.
+
+2. Wklej do niego zawartość pliku [compose.yml](https://github.com/the-attic-lab/open-fiorino/releases/latest/download/compose.yml).
+
+3. Dodaj zmienną `POSTGRES_PASSWORD` z długim hasłem z liter i cyfr. Dodaj też dwie zmienne z następnej części, bo program otworzysz z innych urządzeń. Jeśli nie ma miejsca na zmienne, wpisz je do pliku `.env` obok `compose.yml`.
+
+4. Uruchom projekt i otwórz adres NAS-a z `:4400` na końcu.
+
+> Tej drogi nie sprawdziliśmy jeszcze na NAS-ie. Ustawienia są te same co w terminalu.
 
 #### Otwórz go w sieci domowej
 
 Domyślnie program odpowiada tylko na komputerze, na którym działa.
 
-1. Zmień w pliku `.env` dwie linie. W drugiej wpisz adres swojego serwera.
+1. Dopisz do pliku `.env` dwie linie. W drugiej wpisz adres swojego serwera.
 
    ```
    OPENFIORINO_BIND=0.0.0.0
@@ -178,66 +208,29 @@ Domyślnie program odpowiada tylko na komputerze, na którym działa.
 
 > **To połączenie nie jest szyfrowane.** Rób tak tylko w domowej sieci, której ufasz. Nie przekierowuj tego portu na routerze. Do telefonu i dostępu spoza domu lepszy jest [Tailscale](https://open-fiorino.github.io/poradniki/dostep-z-telefonu.md), a wtedy tę zmianę możesz pominąć.
 
-#### Gdy NAS ma za mało pamięci
+#### Druga droga: zbuduj z kodu
 
-Zbuduj obraz z numerem wersji na mocniejszym komputerze i przenieś go. Serwer NAS nie potrzebuje wtedy ani kodu, ani 2 GB pamięci. Gotowego obrazu do pobrania jeszcze nie ma.
+Potrzebny jest git, 2 GB wolnej pamięci i około 3 GB miejsca na dysku. Wybierz ją, gdy chcesz coś zmienić w kodzie.
 
-1. Na komputerze z takim samym rodzajem procesora i z Node 24 pobierz program i zbuduj obraz. Polecenie wypisze jego nazwę z numerem.
-
-   ```
-   npm run image && docker save openfiorino:0.1.0 -o openfiorino.tar
-   ```
-
-2. Przenieś `openfiorino.tar` do pustego folderu na serwerze NAS i wczytaj go.
+1. Pobierz kod i wejdź do jego folderu.
 
    ```
-   docker load -i openfiorino.tar
+   git clone https://github.com/the-attic-lab/open-fiorino openfiorino && cd openfiorino
    ```
 
-3. W tym folderze zapisz plik `compose.yml`.
+2. Ustaw własne hasło bazy.
 
    ```
-   name: openfiorino
-   services:
-     app:
-       image: openfiorino:0.1.0
-       restart: unless-stopped
-       depends_on:
-         db:
-           condition: service_healthy
-       env_file: .env
-       environment:
-         DATABASE_URL: postgres://openfiorino:${POSTGRES_PASSWORD}@db:5432/openfiorino
-       ports: ['127.0.0.1:4400:4400']
-       read_only: true
-       cap_drop: [ALL]
-       security_opt: ['no-new-privileges:true']
-       mem_limit: 800m
-       volumes: ['backups:/backups']
-     db:
-       image: postgres:18-alpine
-       restart: unless-stopped
-       environment:
-         POSTGRES_USER: openfiorino
-         POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-         POSTGRES_DB: openfiorino
-       volumes: ['db:/var/lib/postgresql']
-       healthcheck:
-         test: ['CMD', 'pg_isready', '-U', 'openfiorino', '-h', '127.0.0.1']
-         interval: 5s
-         retries: 30
-   volumes:
-     db:
-     backups:
+   echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
    ```
 
-4. Obok utwórz plik `.env` i uruchom program.
+3. Uruchom. Program buduje się na Twoim komputerze, co może potrwać kilka minut.
 
    ```
-   echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env && docker compose up -d
+   docker compose up -d
    ```
 
-Tu port i dostęp z sieci domowej zmienia się w linii `ports`, a nie przez `OPENFIORINO_PORT` i `OPENFIORINO_BIND`.
+Na gotowy obraz możesz [przejść później](/poradniki/kopia-danych-i-aktualizacja#przejdź-z-kodu-na-gotowy-obraz), z tymi samymi danymi.
 
 #### Zatrzymaj albo usuń
 
@@ -257,7 +250,9 @@ Ostatnie kasuje też kopie, które program robi sam. Najpierw zapisz poza nim [k
 ### Gdy coś nie działa
 
 - **„port is already allocated”** Port 4400 jest zajęty. Wpisz inny w pliku `.env`, na przykład `OPENFIORINO_PORT=4480`, i uruchom ponownie `docker compose up -d`.
-- **Budowanie kończy się słowem „Killed”** Zabrakło pamięci. Zwolnij około 2 GB albo zbuduj program na innym komputerze, jak w części „Gdy NAS ma za mało pamięci”.
+- **„not found” albo „manifest unknown” przy pobieraniu** Nie ma wersji o takim numerze. Porównaj `OPENFIORINO_VERSION` w pliku `.env` z [listą wydań](https://github.com/the-attic-lab/open-fiorino/releases).
+- **„no matching manifest”** Komputer ma inny procesor niż x86-64 albo ARM64. Gotowego obrazu dla niego nie ma.
+- **Budowanie z kodu kończy się słowem „Killed”** Zabrakło pamięci. Zwolnij około 2 GB albo użyj gotowego obrazu, który niczego nie buduje.
 - **„password authentication failed for user” w `docker compose logs app`** Hasło bazy zmieniło się po pierwszym uruchomieniu, a baza pamięta stare. Przywróć poprzednie `POSTGRES_PASSWORD` w `.env`.
 - **„permission denied” przy poleceniach Dockera** Twoje konto w systemie nie ma dostępu do Dockera. Użyj `sudo` albo dodaj konto do grupy `docker`.
 - **„Zakładanie nowych kont jest wyłączone na tym serwerze”** Tak ma być. Pierwsze konto zamyka rejestrację, a następne osoby zapraszasz linkiem w ekranie Domownicy.
@@ -265,7 +260,7 @@ Ostatnie kasuje też kopie, które program robi sam. Najpierw zapisz poza nim [k
 ### Instrukcja dla agenta
 
 ```text
-Zadanie: Zainstaluj OpenFiorino w nowym folderze i doprowadź do działającej strony logowania.
+Zadanie: Zainstaluj OpenFiorino z gotowego obrazu w nowym folderze i doprowadź do działającej strony logowania.
 
 Pełny poradnik: https://open-fiorino.github.io/poradniki/instalacja.md
 
@@ -273,14 +268,13 @@ Pracuj po kolei i po każdym kroku sprawdź wynik. Gdy coś się nie zgadza, zat
 
 Zanim zaczniesz, sprawdź:
 - `docker compose version` działa i pokazuje wersję 2 albo nowszą
-- Docker ma co najmniej 2 GB wolnej pamięci na budowanie
+- `docker volume ls | grep openfiorino` niczego nie pokazuje. Jeśli pokazuje, program już tu jest: zaktualizuj go, bo nowe hasło nie pasowałoby do jego bazy
 - Port 4400 jest wolny, a folder `openfiorino` jeszcze nie istnieje
 
 Polecenia:
-git clone https://github.com/the-attic-lab/open-fiorino openfiorino
-cd openfiorino
-grep -v '^POSTGRES_PASSWORD=' .env.example > .env
-echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> .env
+mkdir openfiorino && cd openfiorino
+curl -fsSLO https://github.com/the-attic-lab/open-fiorino/releases/latest/download/compose.yml
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
 chmod 600 .env
 docker compose up -d
 docker compose ps
@@ -291,6 +285,7 @@ Po czym poznać, że się udało:
 - `docker compose ps` pokazuje healthy przy app i db
 
 Zapytaj człowieka, zanim:
+- zbudujesz program z kodu zamiast użyć gotowego obrazu
 - użyjesz innego portu niż 4400 albo innego folderu
 - otworzysz program na sieć domową (`OPENFIORINO_BIND=0.0.0.0`)
 - użyjesz `sudo` albo zmienisz uprawnienia do Dockera
@@ -325,7 +320,7 @@ Nazywasz dom, wybierasz filary i wgrywasz jeden plik z banku albo od maklera. Za
 
 2. Wskaż bank albo maklera i wgraj plik. Zobaczysz podgląd, a dopiero po kliknięciu **Zapisz** dane trafią do programu.
 
-3. Nie masz pliku pod ręką? Wgraj przykład `integrations/xtb/examples/cash.xlsx` z folderu programu. Cofniesz go w Imporcie.
+3. Nie masz pliku pod ręką? Pobierz [przykład ze zmyślonymi transakcjami](https://github.com/the-attic-lab/open-fiorino/raw/main/integrations/xtb/examples/cash.xlsx) i wgraj go. Cofniesz go w Imporcie.
 
 Program mówi językiem przeglądarki, po polsku albo po angielsku. Inny wybierzesz w **Ustawienia aplikacji → Twoje konto → Imię i dom**.
 
@@ -338,6 +333,8 @@ Program mówi językiem przeglądarki, po polsku albo po angielsku. Inny wybierz
 3. Zapisz 10 kodów zapasowych poza telefonem. Program pokazuje je tylko raz.
 
 Masz adres z HTTPS? Wtedy zamiast hasła możesz używać [klucza dostępu](https://open-fiorino.github.io/poradniki/logowanie.md).
+
+Pokazujesz komuś ekran? Oko na pasku u góry (**Ukryj kwoty**) zasłania wszystkie kwoty. Procenty i daty zostają.
 
 #### Połącz z bankiem (zalecane)
 
@@ -355,7 +352,7 @@ Transakcje i salda pobierają się wtedy same, raz dziennie. Program może je ty
 
 3. W **Imporcie** wybierz **Połącz z bankiem** i skopiuj adres powrotu.
 
-4. Załóż konto w [Enable Banking](https://enablebanking.com/cp/applications) i dodaj aplikację „Production”. Klucz wygeneruj w przeglądarce, a jako adres powrotu wklej ten skopiowany. Przeglądarka pobierze plik `.pem`.
+4. Sprawdź warunki i ewentualne koszty, a potem załóż konto w [Enable Banking](https://enablebanking.com/cp/applications) i dodaj aplikację „Production”. Klucz wygeneruj w przeglądarce, a jako adres powrotu wklej ten skopiowany. Przeglądarka pobierze plik `.pem`.
 
 5. Przy tej aplikacji wybierz „Activate by linking accounts” i połącz swoje konta. Program zobaczy tylko te.
 
@@ -421,20 +418,21 @@ Przy każdym swoim koncie wybierasz, czy inni widzą je w całości, tylko saldo
 
 #### Ustawienia serwera
 
-Są w pliku `.env`. Po zmianie uruchom `docker compose up -d`.
+Są w pliku `.env`. Dopisz tylko te, które chcesz zmienić, a potem uruchom `docker compose up -d`.
 
-| Ustawienie               | Po co                                                                                                                                          |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `OPENFIORINO_PORT`       | inny port niż 4400                                                                                                                             |
-| `PUBLIC_URL`             | adres, pod którym otwierasz program. Od niego zaczynają się linki do hasła                                                                     |
-| `TRUST_PROXY`            | `1`, gdy program stoi za Tailscale albo innym proxy                                                                                            |
-| `SIGNUP`                 | `first`: tylko pierwsze konto, `closed`: nikt. Zaproszenia do domu działają zawsze                                                             |
-| `SIGN_IN_METHODS`        | [sposoby logowania](https://open-fiorino.github.io/poradniki/logowanie.md): `password`, `passkey`, `oidc`. Na początku samo hasło                                               |
-| `PRICE_SOURCE`           | źródło cen akcji: `off`, `yahoo` albo `eodhd`, opisane wyżej                                                                                   |
-| `OPENFIORINO_SECRET_KEY` | włącza łączenie z bankiem, import z poczty i hasła do plików PDF. Zapisz go osobno od kopii                                                    |
-| `BACKUPS_KEPT`           | ile codziennych [kopii bazy](https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja.md) zostaje, na początku 14                                                   |
-| `SALES_REGISTER`         | `on` pozwala pytać publiczny rejestr o ceny mieszkań w okolicy, gdy ktoś zgodzi się na to w formularzu domu. Dostaje tylko przybliżoną okolicę |
-| `BOND_TABLES`            | `on`, gdy masz obligacje skarbowe z odsetkami co miesiąc (ROR, DOR)                                                                            |
+| Ustawienie               | Po co                                                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OPENFIORINO_PORT`       | inny port niż 4400                                                                                                                                |
+| `OPENFIORINO_VERSION`    | zostań przy tej wersji gotowego obrazu, na przykład `0.2.0`. Bez tego [aktualizacja](https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja.md) bierze najnowszą |
+| `PUBLIC_URL`             | adres, pod którym otwierasz program. Od niego zaczynają się linki do hasła                                                                        |
+| `TRUST_PROXY`            | `1`, gdy program stoi za Tailscale albo innym proxy                                                                                               |
+| `SIGNUP`                 | `first`: tylko pierwsze konto, `closed`: nikt. Zaproszenia do domu działają zawsze                                                                |
+| `SIGN_IN_METHODS`        | [sposoby logowania](https://open-fiorino.github.io/poradniki/logowanie.md): `password`, `passkey`, `oidc`. Na początku samo hasło                                                  |
+| `PRICE_SOURCE`           | źródło cen akcji: `off`, `yahoo` albo `eodhd`, opisane wyżej                                                                                      |
+| `OPENFIORINO_SECRET_KEY` | włącza łączenie z bankiem, import z poczty i hasła do plików PDF. Zapisz go osobno od kopii                                                       |
+| `BACKUPS_KEPT`           | ile codziennych [kopii bazy](https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja.md) zostaje, na początku 14                                                      |
+| `SALES_REGISTER`         | `on` pozwala pytać publiczny rejestr o ceny mieszkań w okolicy, gdy ktoś zgodzi się na to w formularzu domu. Dostaje tylko przybliżoną okolicę    |
+| `BOND_TABLES`            | `on`, gdy masz obligacje skarbowe z odsetkami co miesiąc (ROR, DOR)                                                                               |
 
 Do źródeł cen i kursów wychodzą symbole, numery ISIN, nazwy spółek i daty, nigdy kwoty. Transakcje z połączonego banku przechodzą przez Enable Banking.
 
@@ -952,7 +950,7 @@ Granice:
 
 > Jak robić kopię, sprawdzić ją, zaktualizować aplikację i wrócić, gdy coś pójdzie źle.
 
-Sprawdzone na wersji 0.1.0, 2026-12-28. Strona: https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja
+Sprawdzone na wersji 0.2.0, 2026-12-30. Strona: https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja
 
 ### W skrócie
 
@@ -1005,7 +1003,7 @@ Liczbę codziennych kopii zmienisz w `.env` ustawieniem `BACKUPS_KEPT`. Zero je 
 
 #### Zapisz to, czego kopia nie obejmuje
 
-1. Plik `.env`, jeśli go masz: hasło bazy, adres, port i klucze. Najważniejszy jest `OPENFIORINO_SECRET_KEY`. Bez niego klucze Enable Banking oraz hasła do skrzynki i plików PDF trzeba podać od nowa. Trzymaj ten plik osobno od kopii, na przykład w menedżerze haseł.
+1. Pliki `.env` i `compose.yml`. W pierwszym są hasło bazy, adres, port i klucze. Najważniejszy jest `OPENFIORINO_SECRET_KEY`. Bez niego klucze Enable Banking oraz hasła do skrzynki i plików PDF trzeba podać od nowa. Trzymaj `.env` osobno od kopii, na przykład w menedżerze haseł.
 
 2. Wgrane pliki z banku i od maklera. Aplikacja przechowuje to, co z nich odczytała, ale nie same pliki.
 
@@ -1095,55 +1093,129 @@ Liczbę codziennych kopii zmienisz w `.env` ustawieniem `BACKUPS_KEPT`. Zero je 
    docker compose up -d
    ```
 
-#### Zaktualizuj aplikację
+#### Zaktualizuj gotowy obraz
 
-1. Zapisz, jaką masz wersję, i zrób kopię. To Twoja droga powrotna.
+1. Sprawdź, jaką masz wersję, i zapisz jej numer. Potem zobacz na [liście wydań](https://github.com/the-attic-lab/open-fiorino/releases), co jest nowego. Wiersz „To do:” oznacza, że trzeba coś zrobić przy aktualizacji.
 
    ```
-   git log -1 --format=%h > ../kopie/wersja.txt
+   docker compose exec app openfiorino version
+   ```
+
+2. Zrób kopię bazy. To Twoja droga powrotna.
+
+   ```
+   mkdir -p ../kopie && docker compose exec -T app openfiorino backup > ../kopie/przed-aktualizacja.dump
+   ```
+
+3. Pobierz nową wersję i uruchom ją. Baza dostosuje się sama, a jeśli jej układ się zmienia, program najpierw zrobi własną kopię.
+
+   ```
+   docker compose pull && docker compose up -d
+   ```
+
+   W `.env` jest linia `OPENFIORINO_VERSION`? Najpierw wpisz tam nowy numer albo usuń tę linię, żeby zawsze brać najnowszą wersję.
+
+4. Sprawdź, czy przy `app` jest `healthy` i czy numer jest nowy. Zaloguj się i porównaj konta i kwoty.
+
+   ```
+   docker compose ps && docker compose exec app openfiorino version
+   ```
+
+Instalacja, która pobierała ceny z Yahoo Finance, zanim można było wybrać źródło, robi to dalej. Inne ustawisz w [konfiguracji](https://open-fiorino.github.io/poradniki/pierwsza-konfiguracja.md).
+
+#### Wróć do poprzedniej wersji
+
+Starsza wersja nie uruchomi się na nowszej bazie, dlatego razem z nią wraca kopia. **Dane dopisane po aktualizacji przepadną.**
+
+1. W pliku `.env` wpisz numer zapisany przed aktualizacją. Jeśli tej linii nie ma, dopisz ją.
+
+   ```
+   OPENFIORINO_VERSION=POPRZEDNI_NUMER
+   ```
+
+2. Zatrzymaj program i pobierz tę wersję.
+
+   ```
+   docker compose stop app && docker compose pull app
+   ```
+
+3. Wczytaj kopię sprzed aktualizacji.
+
+   ```
+   docker compose run --rm -T app openfiorino restore --yes < ../kopie/przed-aktualizacja.dump
+   ```
+
+4. Uruchom i sprawdź wersję.
+
+   ```
+   docker compose up -d && docker compose exec app openfiorino version
+   ```
+
+Żeby znowu brać najnowszą wersję, usuń linię `OPENFIORINO_VERSION`.
+
+W `openfiorino backups` nie ma kopii „before update” z dnia aktualizacji? Aktualizacja nie zmieniła więc bazy: pomiń krok 3, a niczego nie stracisz.
+
+Nie masz tej kopii? Program zrobił własną kopię z dopiskiem „before update”. Znajdziesz ją przez `openfiorino backups` i [przywrócisz po nazwie](#przywróć-kopię).
+
+#### Przejdź z kodu na gotowy obraz
+
+Dotyczy instalacji zbudowanej z kodu. Baza i kopie zostają na miejscu, bo obie drogi używają tych samych nazw. Obraz nie może być starszy niż Twój kod.
+
+1. W folderze z kodem zrób kopię bazy i zatrzymaj program. **Bez `-v`, bo to kasuje bazę.**
+
+   ```
+   mkdir -p ../kopie && docker compose exec -T app openfiorino backup > ../kopie/przed-obrazem.dump
+   ```
+
+   ```
+   docker compose down
+   ```
+
+2. Obok utwórz nowy folder i pobierz do niego plik `compose.yml`.
+
+   ```
+   mkdir ../openfiorino-obraz && cd ../openfiorino-obraz && curl -fsSLO https://github.com/the-attic-lab/open-fiorino/releases/latest/download/compose.yml
+   ```
+
+3. Skopiuj plik `.env` z folderu z kodem, bo jest w nim hasło bazy. Jeśli go tam nie ma, pomiń ten krok.
+
+   ```
+   cp ../openfiorino/.env .
+   ```
+
+4. Uruchom.
+
+   ```
+   docker compose up -d
+   ```
+
+5. Zaloguj się i sprawdź dane. Dopiero potem usuń folder z kodem.
+
+Program nie startuje, a w `docker compose logs app` jest „The database is from a newer version of the app”? Twój kod jest nowszy niż obraz. Niczego nie ruszył: zrób `docker compose down` i uruchom program znowu w folderze z kodem.
+
+#### Zaktualizuj wersję zbudowaną z kodu
+
+1. Zapisz, jaką masz wersję, i zrób kopię.
+
+   ```
+   mkdir -p ../kopie && git log -1 --format=%h > ../kopie/wersja.txt
    ```
 
    ```
    docker compose exec -T app openfiorino backup > ../kopie/przed-aktualizacja.dump
    ```
 
-2. Pobierz nową wersję i uruchom ją. Baza dostosuje się sama przy starcie, a jeśli jej układ się zmienia, program najpierw zrobi własną kopię.
+2. Pobierz nowy kod, zbuduj go i uruchom.
 
    ```
    git pull && docker compose up -d --build
    ```
 
-3. Zaloguj się i sprawdź, czy konta i kwoty są takie jak przedtem.
-
-Instalacja, która pobierała ceny z Yahoo Finance, zanim można było wybrać źródło, robi to dalej. Inne ustawisz w [konfiguracji](https://open-fiorino.github.io/poradniki/pierwsza-konfiguracja.md).
-
-#### Zaktualizuj gotowy obraz z numerem
-
-Dotyczy instalacji [bez kodu na serwerze](https://open-fiorino.github.io/poradniki/instalacja.md). `docker compose exec app openfiorino version` mówi, co teraz działa.
-
-1. Zrób kopię, tak jak wyżej.
-
-2. Zbuduj i wczytaj nowy obraz, a w `compose.yml` zmień jego numer. Potem uruchom program. Jeden numer to zawsze ten sam kod, więc gdy `npm run image` odmawia, nowej wersji z własnym numerem jeszcze nie ma.
+3. Żeby wrócić, zatrzymaj program, wróć do zapisanej wersji, wczytaj kopię i uruchom go znowu.
 
    ```
-   docker compose up -d
+   docker compose stop app && git checkout $(cat ../kopie/wersja.txt) && docker compose build app
    ```
-
-3. Żeby wrócić, zatrzymaj program przez `docker compose stop app`, wpisz poprzedni numer, [przywróć kopię](#przywróć-kopię) i uruchom go znowu.
-
-#### Wróć, gdy aktualizacja się nie udała
-
-1. Zatrzymaj aplikację i wróć do poprzedniej wersji programu.
-
-   ```
-   docker compose stop app
-   ```
-
-   ```
-   git checkout $(cat ../kopie/wersja.txt) && docker compose build app
-   ```
-
-2. Wczytaj kopię sprzed aktualizacji. Dane dopisane po niej przepadną. Nie pomijaj tego kroku: starsza wersja nie uruchomi się na nowszej bazie.
 
    ```
    docker compose run --rm -T app openfiorino restore --yes < ../kopie/przed-aktualizacja.dump
@@ -1153,7 +1225,7 @@ Dotyczy instalacji [bez kodu na serwerze](https://open-fiorino.github.io/poradni
    docker compose up -d
    ```
 
-3. Gdy wyjdzie poprawiona wersja, wróć do zwykłych aktualizacji poleceniem `git switch main`, a potem zacznij aktualizację od początku.
+4. Gdy wyjdzie poprawiona wersja, wpisz `git switch main` i zacznij aktualizację od początku.
 
 ### Po czym poznać, że działa
 
@@ -1172,7 +1244,7 @@ Po przywróceniu kopii polecenie wypisuje „Restored” i liczbę kont, a po za
 ### Instrukcja dla agenta
 
 ```text
-Zadanie: Zrób kopię danych programu OpenFiorino, sprawdź, że da się ją wczytać, a potem go zaktualizuj.
+Zadanie: Zrób kopię danych programu OpenFiorino, sprawdź, że da się ją wczytać, a potem zaktualizuj gotowy obraz do najnowszej wersji.
 
 Pełny poradnik: https://open-fiorino.github.io/poradniki/kopia-danych-i-aktualizacja.md
 
@@ -1181,11 +1253,13 @@ Pracuj po kolei i po każdym kroku sprawdź wynik. Gdy coś się nie zgadza, zat
 Zanim zaczniesz, sprawdź:
 - Jesteś w folderze programu, tam gdzie leży `compose.yml`
 - `docker compose ps` pokazuje healthy przy app i db
-- `git status --short` nie pokazuje zmian, a obok folderu programu jest miejsce na kopię
+- Przeczytaj opisy nowych wersji w https://github.com/the-attic-lab/open-fiorino/releases. Jeśli jakiś wiersz zaczyna się od „To do:”, powiedz o nim człowiekowi, zanim pójdziesz dalej
+- `grep OPENFIORINO_VERSION .env` niczego nie pokazuje. Jeśli pokazuje numer, program trzyma się tej wersji: zapytaj, jaki numer tam wpisać
+- W `compose.yml` jest linia `image: ghcr.io/the-attic-lab/openfiorino`. Jeśli jest `build: .`, program jest zbudowany z kodu i aktualizuje go `git pull && docker compose up -d --build`
 
 Polecenia:
 mkdir -p ../kopie
-git log -1 --format=%h > ../kopie/wersja.txt
+docker compose exec -T app openfiorino version | tee ../kopie/wersja.txt
 docker compose exec -T app openfiorino backups   # kopie, które program zrobił sam
 docker compose exec -T app openfiorino backup > ../kopie/nowa.part && mv ../kopie/nowa.part ../kopie/przed-aktualizacja.dump
 ls -l ../kopie/przed-aktualizacja.dump
@@ -1193,13 +1267,20 @@ ls -l ../kopie/przed-aktualizacja.dump
 docker compose -p proba-kopii run --rm -T app openfiorino restore --yes < ../kopie/przed-aktualizacja.dump
 docker compose -p proba-kopii down -v
 # aktualizacja
-git pull && docker compose up -d --build
+docker compose pull
+docker compose up -d
 docker compose ps
+docker compose exec -T app openfiorino version
+# powrót, gdy coś się nie zgadza i człowiek się zgodzi:
+#   docker compose stop app, potem w .env linia OPENFIORINO_VERSION= z numerem z ../kopie/wersja.txt
+#   docker compose pull app
+#   docker compose run --rm -T app openfiorino restore --yes < ../kopie/przed-aktualizacja.dump
+#   docker compose up -d
 
 Po czym poznać, że się udało:
 - Kopia kończy się słowami „The copy is complete.”, a plik nie ma 0 bajtów
 - Próba wypisuje „Restored” i taką samą liczbę kont jak `docker compose exec -T app openfiorino accounts`
-- Po aktualizacji `docker compose ps` pokazuje healthy przy app i db
+- Po aktualizacji `docker compose ps` pokazuje healthy przy app i db, a `openfiorino version` najnowszy numer z listy wydań
 
 Zapytaj człowieka, zanim:
 - zaczniesz aktualizację, gdy próba kopii się nie udała

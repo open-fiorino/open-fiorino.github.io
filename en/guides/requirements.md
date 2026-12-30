@@ -1,12 +1,12 @@
 # What you need to run OpenFiorino
 
-> A computer or a NAS server with Docker, about 2 GB of memory while it installs and about 100 MB in everyday use.
+> A computer or a NAS server with Docker and about 100 MB of memory. The ready image builds nothing.
 
-Tried on version 0.1.0, 2026-12-28. Page: https://open-fiorino.github.io/en/guides/requirements
+Tried on version 0.2.0, 2026-12-30. Page: https://open-fiorino.github.io/en/guides/requirements
 
 ## In short
 
-A computer or a NAS server with Docker is enough. Everyday use takes about 100 MB of memory. It needs the most, about 2 GB, for a moment during installation and updates, because the app is built on your machine.
+A computer or a NAS server with Docker is enough. The app and its database take about 100 MB of memory and about 1.5 GB of disk. You need more only when you build it from the code.
 
 ## What you need
 
@@ -18,14 +18,17 @@ A computer or a NAS server with Docker is enough. Everyday use takes about 100 M
 
 ### How much of what
 
-| What      | Everyday use                                                  | Installing and updating           |
-| --------- | ------------------------------------------------------------- | --------------------------------- |
-| Memory    | about 70 MB for the app and 20-40 MB for the database         | about 2 GB. It fails with 1 GB    |
-| Disk      | images: 376 MB for the app and 433 MB for the database        | more for a moment                 |
-| Internet  | exchange rates and indexes; share prices if you pick a source | yes, to download parts of the app |
-| Processor | any, tried on Linux with x86-64                               | the same                          |
+| What            | Ready image                                                                                                       |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Everyday memory | about 60 MB for the app and 20-50 MB for the database                                                             |
+| Download        | about 210 MB: 85 MB for the app, 125 MB for the database                                                          |
+| Disk            | about 840 MB: 390 MB for the app, 450 MB for the database, plus your data. An update needs room for both versions |
+| Internet        | to download it, then exchange rates, and share prices if you pick a source                                        |
+| Processor       | x86-64 or ARM64                                                                                                   |
 
-Uploading a very large file takes up to 512 MB more for a few seconds. We have not tried macOS, Windows or ARM processors yet.
+Building from the code needs 2 GB of free memory and about 3 GB of disk. Uploading a very large file takes up to 512 MB more memory for a few seconds.
+
+> We tried this on Linux with an x86-64 processor. Not yet on ARM64, macOS or Windows.
 
 ### What using it looks like
 
@@ -43,7 +46,7 @@ The command `docker compose version` prints version 2 or newer, and the disk and
 
 ## When something goes wrong
 
-- **The NAS server has only 1 GB of memory** That is enough for everyday use, but building will stop half way. Build the image on another computer with the same kind of processor and move it, as in the [installation guide](https://open-fiorino.github.io/en/guides/installation.md).
+- **The NAS server has only 1 GB of memory** That is enough for the ready image. Building from the code would stop half way, so choose [installing from the image](https://open-fiorino.github.io/en/guides/installation.md).
 - **You do not know whether your NAS supports Docker** Look in its app store for a package called Docker or Container Manager. The app does not run without it.
 
 ## Instructions for an agent
@@ -66,8 +69,8 @@ df -h .
 
 How to know it worked:
 - Docker Compose is version 2 or newer
-- Docker has at least 2 GB of memory for building the app
-- The disk has a few GB free
+- The architecture is x86_64 or aarch64, as the ready image is for these
+- The disk has at least 2 GB free
 
 Ask the person before:
 - you install or update Docker

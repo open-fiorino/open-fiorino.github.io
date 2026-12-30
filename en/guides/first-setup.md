@@ -22,7 +22,7 @@ Name the household, choose pillars and upload one file from a bank or a broker. 
 
 2. Pick your bank or broker and upload the file. You see a preview, and the data goes into the app only when you click **Save**.
 
-3. No file at hand? Upload the example `integrations/xtb/examples/cash.xlsx` from the folder of the app. You can undo it in Import.
+3. No file at hand? Download [an example with made-up operations](https://github.com/the-attic-lab/open-fiorino/raw/main/integrations/xtb/examples/cash.xlsx) and upload it. You can undo it in Import.
 
 The app speaks the language of the browser, Polish or English. You can choose another in **App settings → Your account → Name and household**.
 
@@ -35,6 +35,8 @@ The app speaks the language of the browser, Polish or English. You can choose an
 3. Save the 10 backup codes somewhere other than the phone. The app shows them only once.
 
 Do you have an address with HTTPS? Then you can use a [passkey](https://open-fiorino.github.io/en/guides/signing-in.md) instead of a password.
+
+Showing the screen to somebody? The eye on the band at the top (**Hide amounts**) covers every amount. Percentages and dates stay.
 
 ### Connect a bank (recommended)
 
@@ -52,7 +54,7 @@ Transactions and balances then come by themselves, once a day. The app can only 
 
 3. In **Import** choose **Connect a bank** and copy the return address.
 
-4. Create an account at [Enable Banking](https://enablebanking.com/cp/applications) and add a "Production" application. Generate the key in the browser and paste the copied address as the return address. The browser downloads a `.pem` file.
+4. Check the terms and any cost, then create an account at [Enable Banking](https://enablebanking.com/cp/applications) and add a "Production" application. Generate the key in the browser and paste the copied address as the return address. The browser downloads a `.pem` file.
 
 5. At that application choose "Activate by linking accounts" and link your accounts. The app will see only these.
 
@@ -120,11 +122,12 @@ For each of your accounts you choose whether others see it in full, only its bal
 
 ### Settings of the server
 
-They are in the file `.env`. After a change run `docker compose up -d`.
+They are in the file `.env`. Add only the ones you want to change, then run `docker compose up -d`.
 
 | Setting                  | What it is for                                                                                                                                                 |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `OPENFIORINO_PORT`       | a port other than 4400                                                                                                                                         |
+| `OPENFIORINO_VERSION`    | stay at this version of the ready image, for example `0.2.0`. Without it an [update](https://open-fiorino.github.io/en/guides/backup-and-updates.md) takes the newest                       |
 | `PUBLIC_URL`             | the address you open the app at. Password links begin with it                                                                                                  |
 | `TRUST_PROXY`            | `1` when the app is behind Tailscale or another proxy                                                                                                          |
 | `SIGNUP`                 | `first`: only the first account, `closed`: nobody. Invitations to a household always work                                                                      |

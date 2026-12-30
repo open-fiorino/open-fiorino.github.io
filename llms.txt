@@ -5,7 +5,7 @@
 - **Co to jest:** Aplikacja do domowych finansów: budżet w kopertach, inwestycje dzień po dniu i kredyty.
 - **Dla kogo:** Dla domów w Polsce. Aplikacja jest po polsku i po angielsku, zna polskie banki, maklerów, IKE, IKZE, PPK, obligacje skarbowe i PIT-38.
 - **Gdzie działa:** Na własnym komputerze albo serwerze NAS, w przeglądarce. Nie ma wersji w chmurze ani aplikacji w sklepach.
-- **Wymagania:** Docker z Docker Compose 2, około 100 MB pamięci RAM na co dzień i około 2 GB przy budowaniu. Sprawdzone na Linuksie x86-64.
+- **Wymagania:** Docker z Docker Compose 2, około 100 MB pamięci RAM i około 1,5 GB dysku. Gotowy obraz jest dla x86-64 i ARM64, sprawdzony na Linuksie x86-64. Budowanie z kodu wymaga 2 GB pamięci.
 - **Dane:** W bazie PostgreSQL na tym samym urządzeniu, z codzienną kopią obok. Bez telemetrii i bez haseł do banku.
 - **Co wychodzi na zewnątrz:** Pytania o kursy walut i publiczne wskaźniki, a po wybraniu źródła cen także symbole, numery ISIN, nazwy spółek i zakresy dat. Tam nigdy nie idą kwoty. Po połączeniu banku transakcje i salda przechodzą przez Enable Banking. Łączenie z bankiem, skrzynka mailowa i pytania do rejestru cen mieszkań są domyślnie wyłączone. Własny agent AI przekazuje to, co odczyta, swojemu dostawcy.
 - **Ceny akcji:** Ustawienie PRICE_SOURCE: off (domyślnie w nowej instalacji, ceny wpisywane ręcznie), eodhd (własny klucz) albo yahoo (regulamin Yahoo nie pozwala na automatyczne pobieranie). Kursy NBP działają zawsze.
@@ -15,11 +15,12 @@
 - **Agent AI:** Ma serwer MCP pod adresem /api/mcp. Klucz tworzy się w Ustawienia aplikacji → Twoje konto → Agent AI (MCP), tylko do odczytu albo z zapisem.
 - **Logowanie:** Hasło z opcjonalnym dwuetapowym logowaniem, klucze dostępu (passkeys) i jeden dostawca OpenID Connect. Wybiera się je ustawieniem SIGN_IN_METHODS; domyślnie samo hasło. Konto odzyskuje się jednorazowym linkiem z serwera, bez maili.
 - **Licencja:** Program jest za darmo i ma otwarty kod na licencji AGPL-3.0-only. Pozwala ona używać programu, zmieniać go i rozpowszechniać. Kto przekazuje go innym albo udostępnia im zmienioną wersję, także przez sieć, musi dać im też kod na tej samej licencji. https://www.gnu.org/licenses/agpl-3.0.html
+- **Obraz Dockera:** ghcr.io/the-attic-lab/openfiorino, z oznaczeniem latest albo konkretną wersją, na przykład 0.2.0. Pobranie nie wymaga konta. Ustawienie OPENFIORINO_VERSION w pliku .env trzyma program przy jednej wersji.
 - **Skąd pobrać:** https://github.com/the-attic-lab/open-fiorino
 
 ## Poradniki
 
-- [Czego potrzeba, żeby uruchomić OpenFiorino](https://open-fiorino.github.io/poradniki/wymagania.md): Komputer albo serwer NAS z Dockerem, około 2 GB pamięci na czas instalacji i około 100 MB na co dzień.
+- [Czego potrzeba, żeby uruchomić OpenFiorino](https://open-fiorino.github.io/poradniki/wymagania.md): Komputer albo serwer NAS z Dockerem i około 100 MB pamięci. Gotowy obraz niczego nie buduje.
 - [Jak zainstalować OpenFiorino](https://open-fiorino.github.io/poradniki/instalacja.md): Instalacja z Dockerem na komputerze albo serwerze NAS, od pustego folderu do pierwszego konta.
 - [Pierwsza konfiguracja](https://open-fiorino.github.io/poradniki/pierwsza-konfiguracja.md): Nazwa domu, dwuetapowe logowanie, pierwszy plik, połączenie z bankiem i domownicy. Potem ustawienia, które warto znać.
 - [Czym są koperty i jak ich używać](https://open-fiorino.github.io/poradniki/koperty.md): Koperta to kwota na miesiąc dla jednego rodzaju wydatków. Przykład, pierwsze ustawienie i codzienne używanie.

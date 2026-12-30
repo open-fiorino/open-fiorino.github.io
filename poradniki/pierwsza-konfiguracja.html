@@ -7,7 +7,7 @@
 <p>Wskaż bank albo maklera i wgraj plik. Zobaczysz podgląd, a dopiero po kliknięciu <strong>Zapisz</strong> dane trafią do programu.</p>
 </li>
 <li>
-<p>Nie masz pliku pod ręką? Wgraj przykład <code>integrations/xtb/examples/cash.xlsx</code> z folderu programu. Cofniesz go w Imporcie.</p>
+<p>Nie masz pliku pod ręką? Pobierz <a href="https://github.com/the-attic-lab/open-fiorino/raw/main/integrations/xtb/examples/cash.xlsx">przykład ze zmyślonymi transakcjami</a> i wgraj go. Cofniesz go w Imporcie.</p>
 </li>
 </ol>
 <p>Program mówi językiem przeglądarki, po polsku albo po angielsku. Inny wybierzesz w <strong>Ustawienia aplikacji → Twoje konto → Imię i dom</strong>.</p>
@@ -24,6 +24,7 @@
 </li>
 </ol>
 <p>Masz adres z HTTPS? Wtedy zamiast hasła możesz używać <a href="/poradniki/logowanie">klucza dostępu</a>.</p>
+<p>Pokazujesz komuś ekran? Oko na pasku u góry (<strong>Ukryj kwoty</strong>) zasłania wszystkie kwoty. Procenty i daty zostają.</p>
 <h3 id="połącz-z-bankiem-zalecane">Połącz z bankiem (zalecane)</h3>
 <p>Transakcje i salda pobierają się wtedy same, raz dziennie. Program może je tylko czytać. Łączy się przez firmę Enable Banking, która widzi numery połączonych kont, ich właściciela, salda i transakcje.</p>
 <blockquote>
@@ -42,7 +43,7 @@
 <p>W <strong>Imporcie</strong> wybierz <strong>Połącz z bankiem</strong> i skopiuj adres powrotu.</p>
 </li>
 <li>
-<p>Załóż konto w <a href="https://enablebanking.com/cp/applications">Enable Banking</a> i dodaj aplikację „Production”. Klucz wygeneruj w przeglądarce, a jako adres powrotu wklej ten skopiowany. Przeglądarka pobierze plik <code>.pem</code>.</p>
+<p>Sprawdź warunki i ewentualne koszty, a potem załóż konto w <a href="https://enablebanking.com/cp/applications">Enable Banking</a> i dodaj aplikację „Production”. Klucz wygeneruj w przeglądarce, a jako adres powrotu wklej ten skopiowany. Przeglądarka pobierze plik <code>.pem</code>.</p>
 </li>
 <li>
 <p>Przy tej aplikacji wybierz „Activate by linking accounts” i połącz swoje konta. Program zobaczy tylko te.</p>
@@ -182,7 +183,7 @@ PRICE_API_KEY=twoj-klucz
 </table>
 <p>Przy każdym swoim koncie wybierasz, czy inni widzą je w całości, tylko saldo, czy wcale.</p>
 <h3 id="ustawienia-serwera">Ustawienia serwera</h3>
-<p>Są w pliku <code>.env</code>. Po zmianie uruchom <code>docker compose up -d</code>.</p>
+<p>Są w pliku <code>.env</code>. Dopisz tylko te, które chcesz zmienić, a potem uruchom <code>docker compose up -d</code>.</p>
 <table>
 <thead>
 <tr>
@@ -194,6 +195,10 @@ PRICE_API_KEY=twoj-klucz
 <tr>
 <td><code>OPENFIORINO_PORT</code></td>
 <td>inny port niż 4400</td>
+</tr>
+<tr>
+<td><code>OPENFIORINO_VERSION</code></td>
+<td>zostań przy tej wersji gotowego obrazu, na przykład <code>0.2.0</code>. Bez tego <a href="/poradniki/kopia-danych-i-aktualizacja">aktualizacja</a> bierze najnowszą</td>
 </tr>
 <tr>
 <td><code>PUBLIC_URL</code></td>
